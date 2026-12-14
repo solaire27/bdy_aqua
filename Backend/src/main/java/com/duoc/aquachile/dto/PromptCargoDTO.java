@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.util.List;
+import java.util.Map;
 
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -14,6 +15,9 @@ public class PromptCargoDTO {
 
     @JsonProperty("familia_cargo")
     private String familiaCargo;
+
+    @JsonProperty("modelo_ia_objetivo")
+    private String modeloIaObjetivo;
 
     private Requisitos requisitos;
 
@@ -28,6 +32,9 @@ public class PromptCargoDTO {
 
     @JsonProperty("respuesta_guia_esperada")
     private RespuestaGuia respuestaGuiaEsperada;
+
+    @JsonProperty("golden_set")
+    private List<Map<String, Object>> goldenSet;
 
     @Data
     @JsonIgnoreProperties(ignoreUnknown = true)

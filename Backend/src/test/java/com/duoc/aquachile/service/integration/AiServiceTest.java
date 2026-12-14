@@ -1,6 +1,7 @@
 package com.duoc.aquachile.service.integration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.bson.Document;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -31,16 +33,19 @@ class AiServiceTest {
     @Mock
     private RestTemplate restTemplate;
 
+    @Mock
+    private MongoTemplate mongoTemplate;
+
     private AiService aiService;
 
     @BeforeEach
     void setUp() {
-        aiService = new AiService(new ObjectMapper());
+        aiService = new AiService(new ObjectMapper(), mongoTemplate);
         ReflectionTestUtils.setField(aiService, "restTemplate", restTemplate);
         ReflectionTestUtils.setField(aiService, "openRouterApiKey", "sk-or-test-key");
         ReflectionTestUtils.setField(aiService, "supabaseUrl", "https://test.supabase.co");
         ReflectionTestUtils.setField(aiService, "serviceRoleKey", "service-role-key");
-        aiService.cargarPromptsDesdeJson();
+        aiService.cargarPrompts();
     }
 
     private byte[] crearPdfDePrueba(String texto) throws Exception {
@@ -117,5 +122,25 @@ class AiServiceTest {
 
         String resultado = aiService.evaluarCvConIA("juan_123/cv.pdf", "Cargo Prueba");
         assertTrue(resultado.contains("No se recibió respuesta válida"));
+    }
+
+    @Test
+    void cargarPrompts_ColeccionVacia_SiembraConLos15CargosDelJson() {
+        // setUp ya llamó a cargarPrompts() con el mock vacío (estimatedCount = 0)
+        verify(mongoTemplate).insert(argThat((java.util.Collection<Document> docs) -> docs.size() == 15), eq("promptsCV"));
+    }
+
+    @Test
+    void recargarPrompts_LeeDesdeMongoYLimpiaLosCargosEliminados() {
+        when(mongoTemplate.findAll(Document.class, "promptsCV"))
+                .thenReturn(List.of(new Document("cargo", "Jefe de Planta").append("modelo_ia_objetivo", "x"),
+                        new Document("cargo", "Operario de Planta")))
+                .thenReturn(List.of(new Document("cargo", "Jefe de Planta")));
+
+        aiService.recargarPrompts();
+        assertEquals(2, aiService.cantidadPrompts());
+
+        aiService.recargarPrompts();
+        assertEquals(1, aiService.cantidadPrompts());
     }
 }

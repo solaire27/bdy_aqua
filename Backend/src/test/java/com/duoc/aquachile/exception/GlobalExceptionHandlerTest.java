@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.UncategorizedSQLException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 
+import java.sql.SQLException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -64,8 +66,30 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(409, response.getBody().getStatus());
-        assertEquals("Ya existe un registro con los mismos datos únicos (RUT o correo electrónico).", response.getBody().getMessage());
+        assertEquals("No se puede completar la operación: el dato ya existe o el registro está en uso por otros datos.", response.getBody().getMessage());
         assertEquals("/api/test", response.getBody().getPath());
+    }
+
+    @Test
+    void handleDataAccess_Ora20001DelTrigger_Retorna409ConLaPrimeraLinea() {
+        SQLException ora = new SQLException(
+                "ORA-20001: La entrevista no tiene las 3 competencias evaluadas\nORA-06512: en \"TRG_VALIDAR_EVALUACION\"",
+                "72000", 20001);
+        UncategorizedSQLException ex = new UncategorizedSQLException("UPDATE Entrevista", "UPDATE Entrevista", ora);
+
+        ResponseEntity<ErrorResponseDTO> response = handler.handleDataAccess(ex, request);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("ORA-20001: La entrevista no tiene las 3 competencias evaluadas", response.getBody().getMessage());
+    }
+
+    @Test
+    void handleDataAccess_OtroErrorDeBd_Retorna500() {
+        UncategorizedSQLException ex = new UncategorizedSQLException("x", "x", new SQLException("ORA-00942", "42000", 942));
+
+        ResponseEntity<ErrorResponseDTO> response = handler.handleDataAccess(ex, request);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
     @Test
