@@ -24,6 +24,7 @@ import NuevaPostulacion from './NuevaPostulacion';
 import BitacoraSolicitud from './BitacoraSolicitud';
 import CarpetaPostulante from './CarpetaPostulante';
 import TutorialGuiado from './TutorialGuiado';
+import ReportesRRHH from './ReportesRRHH';
 import {
     SelectorFechaEntrevista,
     SelectorHoraEntrevista
@@ -173,6 +174,7 @@ const resolverVistaDesdeRuta = (pathname) => {
     if (limpia === '/dashboard/candidatos') return 'candidatos';
     if (limpia === '/dashboard/ofertas') return 'ofertas';
     if (limpia === '/dashboard/equipo') return 'usuarios';
+    if (limpia === '/dashboard/reportes') return 'reportes';
     return 'overview';
 };
 
@@ -239,7 +241,7 @@ const DashboardPsicologo = ({ usuario, alCerrarSesion }) => {
     useEffect(() => {
         if (!esAdmin && (vistaActiva === 'ofertas' || vistaActiva === 'usuarios')) {
             navigate('/dashboard', { replace: true });
-        } else if ((esAnalista || esJefatura) && (vistaActiva === 'bandeja' || vistaActiva === 'calendario')) {
+        } else if ((esAnalista || esJefatura) && (vistaActiva === 'bandeja' || vistaActiva === 'calendario' || vistaActiva === 'reportes')) {
             navigate('/dashboard', { replace: true });
         } else if (!puedeCrearPostulacion && vistaActiva === 'nueva-postulacion') {
             navigate('/dashboard', { replace: true });
@@ -1134,6 +1136,15 @@ const DashboardPsicologo = ({ usuario, alCerrarSesion }) => {
                         </button>
                     )}
 
+                    {!esAnalista && !esJefatura && (
+                        <button
+                            className={`sidebar-nav-item ${vistaActiva === 'reportes' ? 'active' : ''}`}
+                            onClick={() => navigate('/dashboard/reportes')}
+                        >
+                            <FiFileText /> <span>Reportes RRHH</span>
+                        </button>
+                    )}
+
                     {esAdmin && (
                         <>
                             <div className="sidebar-group-title">Administración</div>
@@ -1271,6 +1282,8 @@ const DashboardPsicologo = ({ usuario, alCerrarSesion }) => {
                             soloLectura={esJefatura}
                         />
                     )}
+
+                    {vistaActiva === 'reportes' && !esAnalista && !esJefatura && <ReportesRRHH />}
 
                     {vistaActiva === 'ofertas' && esAdmin && <GestionOfertas />}
 
