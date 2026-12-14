@@ -42,7 +42,8 @@ public class EnvioCorreo {
     @Column(nullable = false, length = 30)
     private ResultadoEnvio resultado;
 
-    @Column(name = "mensaje_error", columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "mensaje_error")
     private String mensajeError;
 
     @CreationTimestamp

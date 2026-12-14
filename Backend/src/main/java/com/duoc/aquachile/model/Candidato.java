@@ -14,7 +14,9 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "candidatos")
+// "candidatos_app" y no "candidatos": en el mismo esquema Oracle ya existe la tabla
+// Candidatos del taller BDY1103 (la usa PKG_RRHH_SALMONERA).
+@Table(name = "candidatos_app")
 public class Candidato {
 
     @Id

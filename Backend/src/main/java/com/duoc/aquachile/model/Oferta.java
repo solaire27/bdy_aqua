@@ -35,16 +35,17 @@ public class Oferta {
     @Column(length = 50)
     private String modalidad; // Presencial, Híbrida o Remota
 
-    @Column(columnDefinition = "TEXT")
+    @Lob
     private String descripcion;
 
-    @Column(name = "funciones_principales", columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "funciones_principales")
     private String funcionesPrincipales;
 
-    @Column(columnDefinition = "TEXT")
+    @Lob
     private String requisitos;
 
-    @Column(columnDefinition = "TEXT")
+    @Lob
     private String beneficios;
 
     @Column(name = "rango_salarial", length = 100)

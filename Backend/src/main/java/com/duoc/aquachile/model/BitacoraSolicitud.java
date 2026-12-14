@@ -5,6 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 
@@ -28,8 +30,10 @@ public class BitacoraSolicitud {
     private Long solicitudId;
 
     // Usuario responsable del evento. Null = acción del sistema o del postulante (portal público).
+    // Si se borra el usuario, la bitácora se conserva con usuario_id = NULL (ON DELETE SET NULL).
     @ManyToOne
     @JoinColumn(name = "usuario_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Usuario usuario;
 
     @Enumerated(EnumType.STRING)
@@ -42,7 +46,7 @@ public class BitacoraSolicitud {
     @Column(name = "estado_nuevo", length = 50)
     private String estadoNuevo;
 
-    @Column(columnDefinition = "TEXT")
+    @Lob
     private String observacion;
 
     @CreationTimestamp

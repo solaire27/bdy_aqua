@@ -2,6 +2,7 @@ package com.duoc.aquachile.exception;
 
 import com.duoc.aquachile.dto.ErrorResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.stream.Collectors;
 
@@ -52,7 +54,8 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
 
-    // 3. Respaldo para errores de restricción única en BD (409)
+    // 3. Respaldo para errores de restricciones de la BD (409): dato único repetido o
+    //    registro que otros datos todavía referencian (clave foránea).
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponseDTO> handleDataIntegrityViolation(
             DataIntegrityViolationException ex,
@@ -62,7 +65,7 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now(),
                 HttpStatus.CONFLICT.value(),
                 HttpStatus.CONFLICT.getReasonPhrase(),
-                "Ya existe un registro con los mismos datos únicos (RUT o correo electrónico).",
+                "No se puede completar la operación: el dato ya existe o el registro está en uso por otros datos.",
                 request.getRequestURI()
         );
 
@@ -138,6 +141,26 @@ public class GlobalExceptionHandler {
         return construir(status, ex.getReason(), request);
     }
 
+    // 9. Errores de Oracle. ORA-20001 es el RAISE_APPLICATION_ERROR de TRG_VALIDAR_EVALUACION
+    //    (pasar a "Completado" sin 3 competencias): es una regla de negocio, así que va como 409
+    //    con el mensaje del trigger. Spring lo entrega como UncategorizedSQLException porque el
+    //    código 20001 no está en su tabla de errores; el resto de errores de BD sigue siendo 500.
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDataAccess(
+            DataAccessException ex,
+            HttpServletRequest request) {
+        Throwable causa = ex;
+        while (causa != null) {
+            if (causa instanceof SQLException sql && sql.getErrorCode() == 20001) {
+                // Solo la primera línea: "ORA-20001: ..." (las siguientes son ORA-06512 con la pila PL/SQL)
+                String mensaje = sql.getMessage() == null ? "ORA-20001" : sql.getMessage().split("\\R")[0];
+                return construir(HttpStatus.CONFLICT, mensaje, request);
+            }
+            causa = causa.getCause();
+        }
+        return handleGlobalException(ex, request);
+    }
+
     private ResponseEntity<ErrorResponseDTO> construir(HttpStatus status, String mensaje, HttpServletRequest request) {
         ErrorResponseDTO errorResponse = new ErrorResponseDTO(
                 LocalDateTime.now(),
@@ -149,7 +172,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, status);
     }
 
-    // 9. Atrapa todo para errores generales (500)
+    // 10. Atrapa todo para errores generales (500)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleGlobalException(
             Exception ex,
