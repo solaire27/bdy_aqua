@@ -1,12 +1,15 @@
 package com.duoc.aquachile.service.integration;
 
 import com.duoc.aquachile.dto.PromptCargoDTO;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
+import org.bson.Document;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.*;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.retry.annotation.Backoff;
@@ -20,6 +23,7 @@ import java.text.Normalizer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AiService {
@@ -42,32 +46,64 @@ public class AiService {
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
-    private final Map<String, PromptCargoDTO> promptsPorCargo = new HashMap<>();
+    private final MongoTemplate mongoTemplate;
+    // Concurrente: el CRUD de prompts recarga el mapa mientras otras peticiones lo leen
+    private final Map<String, PromptCargoDTO> promptsPorCargo = new ConcurrentHashMap<>();
 
-    public AiService(ObjectMapper objectMapper) {
+    public static final String COLECCION_PROMPTS = "promptsCV";
+
+    public AiService(ObjectMapper objectMapper, MongoTemplate mongoTemplate) {
         this.objectMapper = objectMapper;
+        this.mongoTemplate = mongoTemplate;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(10000); // 10 segundos
         factory.setReadTimeout(60000);    // 60 segundos
         this.restTemplate = new RestTemplate(factory);
     }
 
+    /**
+     * Los prompts por cargo viven en MongoDB (aquachile_ia.promptsCV). Si la colección está vacía
+     * se siembra con prompts_cv.json (los 15 cargos) y después se arma el mapa desde Mongo.
+     * Si Mongo no responde, la app arranca igual y usa el prompt genérico.
+     */
     @PostConstruct
-    public void cargarPromptsDesdeJson() {
+    public void cargarPrompts() {
         try {
-            ClassPathResource resource = new ClassPathResource("prompts_cv.json");
-            try (InputStream is = resource.getInputStream()) {
-                PromptCargoDTO[] lista = objectMapper.readValue(is, PromptCargoDTO[].class);
-                for (PromptCargoDTO item : lista) {
-                    if (item.getCargo() != null) {
-                        promptsPorCargo.put(normalizarClave(item.getCargo()), item);
-                    }
-                }
-                System.out.println("Catálogo de prompts cargado correctamente: " + promptsPorCargo.size() + " cargos.");
+            if (mongoTemplate.estimatedCount(COLECCION_PROMPTS) == 0) {
+                sembrarDesdeJson();
             }
+            recargarPrompts();
         } catch (Exception e) {
-            System.err.println("Advertencia: No se pudo cargar prompts_cv.json, se usará prompt genérico: " + e.getMessage());
+            System.err.println("Advertencia: No se pudieron cargar los prompts desde MongoDB, se usará prompt genérico: " + e.getMessage());
         }
+    }
+
+    private void sembrarDesdeJson() throws Exception {
+        try (InputStream is = new ClassPathResource("prompts_cv.json").getInputStream()) {
+            List<Map<String, Object>> lista = objectMapper.readValue(is, new TypeReference<>() {});
+            mongoTemplate.insert(lista.stream().map(Document::new).toList(), COLECCION_PROMPTS);
+            System.out.println("Colección " + COLECCION_PROMPTS + " sembrada con prompts_cv.json: " + lista.size() + " cargos.");
+        }
+    }
+
+    /** Vuelve a leer la colección completa. Lo llama PromptService después de cada escritura. */
+    public void recargarPrompts() {
+        Map<String, PromptCargoDTO> nuevos = new HashMap<>();
+        for (Document doc : mongoTemplate.findAll(Document.class, COLECCION_PROMPTS)) {
+            doc.remove("_id");
+            PromptCargoDTO item = objectMapper.convertValue(doc, PromptCargoDTO.class);
+            if (item.getCargo() != null) {
+                nuevos.put(normalizarClave(item.getCargo()), item);
+            }
+        }
+        // clear() para que un cargo eliminado en Mongo deje de usarse
+        promptsPorCargo.clear();
+        promptsPorCargo.putAll(nuevos);
+        System.out.println("Catálogo de prompts cargado desde MongoDB: " + promptsPorCargo.size() + " cargos.");
+    }
+
+    int cantidadPrompts() {
+        return promptsPorCargo.size();
     }
 
     private String normalizarClave(String texto) {
@@ -178,7 +214,7 @@ public class AiService {
             return "Error al leer el archivo PDF del CV: " + e.getMessage();
         }
 
-        // 3. Construir el Prompt estructurado desde prompts_cv.json
+        // 3. Construir el Prompt estructurado con la configuración del cargo (MongoDB)
         String prompt = construirPrompt(cargoPostulado, textoCv);
 
         // 4. Armar JSON para OpenRouter (formato OpenAI compatible + lista de fallback)
