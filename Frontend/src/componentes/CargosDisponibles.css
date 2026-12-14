@@ -1,0 +1,717 @@
+.cargos-page-container {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #fbf8f4;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: clip;
+}
+
+/* =========================================================
+   CABECERA CON IMAGEN + CORTE DIAGONAL
+   ========================================================= */
+.cargos-top-banner {
+  position: relative;
+  width: 100%;
+  background-size: cover;
+  background-position: center 48%;
+  background-repeat: no-repeat;
+  padding-bottom: 118px;
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+}
+
+/* Velo azul marino translúcido para contrastar texto blanco sobre el atardecer */
+.cargos-top-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 22, 42, 0.62) 0%,
+    rgba(10, 28, 52, 0.52) 52%,
+    rgba(8, 22, 42, 0.72) 100%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cargos-page-container .navbar-landing.dark-nav {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 40px;
+}
+
+.cargos-page-container .logo-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.cargos-page-container .logo-section:hover {
+  opacity: 0.9;
+}
+
+.cargos-page-container .logo-text {
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(6, 18, 36, 0.7);
+}
+
+.cargos-page-container .logo-text .cap-big {
+  font-size: 1.25em;
+  font-weight: 500;
+}
+
+.cargos-page-container .navbar-diamonds {
+  filter: drop-shadow(0 2px 8px rgba(6, 18, 36, 0.55));
+}
+
+/* HERO INTERNO */
+.cargos-hero {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 18px 20px 58px;
+}
+
+.cargos-hero-content {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.cargos-hero-content h1 {
+  margin: 0 0 12px 0;
+  font-size: 2.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.6px;
+  text-shadow: 0 4px 20px rgba(6, 18, 36, 0.65);
+}
+
+.cargos-hero-content p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: rgba(248, 250, 252, 0.92);
+  text-shadow: 0 2px 10px rgba(6, 18, 36, 0.6);
+}
+
+/* =========================================================
+   CONTENIDO PRINCIPAL + BARRA DE FILTROS FLOTANTE
+   ========================================================= */
+.cargos-main {
+  flex: 1;
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: 1180px;
+  margin: -135px auto 0;
+  padding: 0 24px 80px;
+  box-sizing: border-box;
+}
+
+.cargos-filter-bar {
+  position: relative;
+  overflow: hidden;
+  max-width: 660px;
+  margin: 0 auto 38px;
+  background: #ffffff;
+  border: 1px solid #e7dfd5;
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 18px 40px rgba(11, 37, 69, 0.12);
+}
+
+.cargos-filter-bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 45%, #f26522 75%, #fb923c 100%);
+}
+
+.cargos-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.cargos-search-icon {
+  position: absolute;
+  left: 14px;
+  color: #64748b;
+  font-size: 1.05rem;
+  pointer-events: none;
+}
+
+.cargos-search-box input {
+  width: 100%;
+  padding: 11px 38px 11px 40px;
+  border-radius: 11px;
+  border: 1.5px solid #e2e8f0;
+  background: #fbf8f4;
+  color: #0b2545;
+  font-size: 0.95rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.cargos-search-box input::placeholder {
+  color: #94a3b8;
+}
+
+.cargos-search-box input:focus {
+  background: #ffffff;
+  border-color: #f26522;
+  box-shadow: 0 0 0 3px rgba(242, 101, 34, 0.14);
+}
+
+.cargos-clear-search {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.cargos-clear-search:hover {
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.cargos-category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cargos-cat-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #e7dfd5;
+  background: #fbf8f4;
+  color: #334155;
+  font-size: 0.83rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cargos-cat-pill:hover {
+  border-color: #fdba74;
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.cargos-cat-pill.active {
+  background: linear-gradient(135deg, #ea580c 0%, #f26522 100%);
+  border-color: #f26522;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(242, 101, 34, 0.3);
+}
+
+/* ESTADOS VACÍOS / CARGA */
+.cargos-status-box {
+  max-width: 540px;
+  margin: 24px auto;
+  background: #ffffff;
+  border: 1px solid #e7dfd5;
+  border-radius: 18px;
+  padding: 40px 28px;
+  text-align: center;
+  color: #475569;
+  box-shadow: 0 10px 28px rgba(11, 37, 69, 0.05);
+}
+
+.cargos-status-box h3 {
+  margin: 0 0 8px 0;
+  color: #0b2545;
+  font-size: 1.25rem;
+}
+
+.cargos-status-box p {
+  margin: 0 0 20px 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.cargos-status-error {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+/* =========================================================
+   GRILLA DE FAMILIAS DE CARGOS
+   ========================================================= */
+.cargos-grid-modern {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.cargo-modern-card {
+  background: #ffffff;
+  border: 1px solid #e7dfd5;
+  border-radius: 20px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 12px 30px rgba(11, 37, 69, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.cargo-modern-card:hover {
+  transform: translateY(-2px);
+  border-color: #d8cfc3;
+  box-shadow: 0 18px 36px rgba(11, 37, 69, 0.08);
+}
+
+.cargo-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #efe8de;
+}
+
+.cargo-card-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0b2545;
+  letter-spacing: -0.3px;
+}
+
+.cargo-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffedd5;
+  border: 1px solid #fdba74;
+  color: #c2410c;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cargo-modern-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cargo-modern-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 16px;
+  border-radius: 14px;
+  background: #fbf8f4;
+  border: 1px solid #efe8de;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.cargo-modern-list li:hover {
+  background: #ffffff;
+  border-color: #fdba74;
+  transform: translateX(2px);
+}
+
+.cargo-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.check-icon-modern {
+  color: #f26522;
+  font-size: 1.12rem;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.cargo-item-title {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0b2545;
+  line-height: 1.3;
+}
+
+.cargo-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 5px;
+}
+
+.cargo-meta-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.cargo-meta-tags svg {
+  color: #3b6d91;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.cargo-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-ver-detalle-oferta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #dfd6ca;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-ver-detalle-oferta:hover {
+  border-color: #f26522;
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+.btn-postular-modern {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 9px;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-postular-modern:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+  border-color: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+  transform: translateY(-1px);
+}
+
+.btn-postular-solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+  transition: all 0.2s ease;
+}
+
+.btn-postular-solid:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(14, 165, 233, 0.38);
+}
+
+/* =========================================================
+   MODAL DETALLE DE OFERTA
+   ========================================================= */
+.oferta-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 22, 42, 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.oferta-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e7dfd5;
+  border-radius: 22px;
+  padding: 30px 32px;
+  box-shadow: 0 28px 60px rgba(6, 18, 36, 0.35);
+}
+
+.oferta-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #e7dfd5;
+  background: #fbf8f4;
+  color: #475569;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.oferta-modal-close:hover {
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #ea580c;
+}
+
+.oferta-modal-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffedd5;
+  border: 1px solid #fdba74;
+  color: #c2410c;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 10px;
+}
+
+.oferta-modal-card h2 {
+  margin: 0 0 14px 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #0b2545;
+  padding-right: 34px;
+}
+
+.oferta-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fbf8f4;
+  border: 1px solid #efe8de;
+  margin-bottom: 22px;
+}
+
+.oferta-modal-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.oferta-modal-meta svg {
+  color: #3b6d91;
+}
+
+.oferta-modal-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.oferta-detail-section h4 {
+  margin: 0 0 6px 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0b2545;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.oferta-detail-section p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.62;
+  color: #475569;
+  white-space: pre-line;
+}
+
+.oferta-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #efe8de;
+}
+
+.btn-cerrar-oferta {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid #d6cdc2;
+  background: #fbf8f4;
+  color: #334155;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-cerrar-oferta:hover {
+  border-color: #f26522;
+  background: #fff7ed;
+  color: #ea580c;
+}
+
+/* FOOTER MARINO PROFUNDO CON LÍNEA NARANJO */
+.cargos-page-container .footer-landing.light-footer {
+  text-align: center;
+  padding: 26px 20px;
+  color: #cbd5e1;
+  background: #08192e;
+  font-size: 0.9rem;
+  border-top: 3px solid #f26522;
+}
+
+.cargos-page-container .footer-landing.light-footer p {
+  margin: 0;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+@media (max-width: 960px) {
+  .cargos-grid-modern {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .cargos-page-container .navbar-landing.dark-nav {
+    padding: 18px 20px;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .cargos-top-banner {
+    padding-bottom: 105px;
+    clip-path: polygon(0 0, 100% 0, 100% 91%, 0 100%);
+  }
+
+  .cargos-hero-content h1 {
+    font-size: 2.15rem;
+  }
+
+  .cargos-main {
+    margin-top: -110px;
+    padding: 0 16px 64px;
+  }
+
+  .cargo-modern-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cargo-item-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .oferta-modal-card {
+    padding: 24px 20px;
+  }
+
+  .oferta-modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
+/* =========================================================
+   TIPOGRAFÍA REFINADA (PLUS JAKARTA SANS + INTER)
+   ========================================================= */
+.cargos-page-container {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cargos-page-container h1,
+.cargos-page-container h2,
+.cargos-page-container h3,
+.cargos-page-container h4,
+.cargos-page-container .cargo-item-title,
+.cargos-page-container .btn-postular-modern,
+.cargos-page-container .btn-postular-solid {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+.cargos-page-container .cargos-hero-content h1 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.cargos-page-container .cargo-card-header h2,
+.cargos-page-container .oferta-modal-card h2 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.cargos-page-container .cargo-item-title {
+  font-weight: 600;
+}
+
+.cargos-page-container .cargo-badge,
+.cargos-page-container .oferta-modal-badge {
+  font-weight: 600;
+}

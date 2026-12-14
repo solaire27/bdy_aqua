@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.service</a> &gt; <span class="el_source">UsuarioService.java</span></div><h1>UsuarioService.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.service;
+
+import com.duoc.aquachile.dto.UsuarioRegistroDTO;
+import com.duoc.aquachile.dto.UsuarioResponseDTO;
+import com.duoc.aquachile.dto.UsuarioUpdateDTO;
+import com.duoc.aquachile.exception.ConflictException;
+import com.duoc.aquachile.model.SolicitudEvaluacion;
+import com.duoc.aquachile.model.Usuario;
+import com.duoc.aquachile.repository.SolicitudRepository;
+import com.duoc.aquachile.repository.UsuarioRepository;
+import com.duoc.aquachile.service.integration.EmailService;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UsuarioService {
+
+    private final UsuarioRepository usuarioRepository;
+    private final SolicitudRepository solicitudRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
+
+<span class="fc" id="L30">    public UsuarioService(</span>
+            UsuarioRepository usuarioRepository,
+            SolicitudRepository solicitudRepository,
+            PasswordEncoder passwordEncoder,
+            EmailService emailService) {
+<span class="fc" id="L35">        this.usuarioRepository = usuarioRepository;</span>
+<span class="fc" id="L36">        this.solicitudRepository = solicitudRepository;</span>
+<span class="fc" id="L37">        this.passwordEncoder = passwordEncoder;</span>
+<span class="fc" id="L38">        this.emailService = emailService;</span>
+<span class="fc" id="L39">    }</span>
+
+    public List&lt;UsuarioResponseDTO&gt; listarUsuarios() {
+<span class="fc" id="L42">        return usuarioRepository.findAll(Sort.by(Sort.Direction.ASC, &quot;id&quot;))</span>
+<span class="fc" id="L43">                .stream()</span>
+<span class="fc" id="L44">                .map(UsuarioResponseDTO::fromEntity)</span>
+<span class="fc" id="L45">                .toList();</span>
+    }
+
+    public Usuario crearUsuario(UsuarioRegistroDTO dto) {
+<span class="fc" id="L49">        String correoLimpio = dto.getCorreo().trim();</span>
+
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (usuarioRepository.findByCorreo(correoLimpio).isPresent()) {</span>
+<span class="fc" id="L52">            throw new ConflictException(&quot;El correo ya se encuentra registrado en el sistema&quot;);</span>
+        }
+
+<span class="fc" id="L55">        String passwordPlano = dto.getPassword();</span>
+
+<span class="fc" id="L57">        Usuario usuario = new Usuario();</span>
+<span class="fc" id="L58">        usuario.setNombre(dto.getNombre().trim());</span>
+<span class="fc" id="L59">        usuario.setCorreo(correoLimpio);</span>
+<span class="fc" id="L60">        usuario.setRol(dto.getRol());</span>
+<span class="fc" id="L61">        usuario.setPassword(passwordEncoder.encode(passwordPlano));</span>
+
+<span class="fc" id="L63">        Usuario guardado = usuarioRepository.save(usuario);</span>
+
+<span class="pc bpc" id="L65" title="2 of 4 branches missed.">        if (dto.getCorreoNotificacion() != null &amp;&amp; !dto.getCorreoNotificacion().isBlank()) {</span>
+<span class="fc" id="L66">            emailService.enviarCredencialesNuevoUsuario(</span>
+<span class="fc" id="L67">                    dto.getCorreoNotificacion().trim(),</span>
+<span class="fc" id="L68">                    guardado.getNombre(),</span>
+<span class="fc" id="L69">                    guardado.getCorreo(),</span>
+<span class="fc" id="L70">                    passwordPlano,</span>
+<span class="fc" id="L71">                    guardado.getRol().name()</span>
+            );
+        }
+
+<span class="fc" id="L75">        return guardado;</span>
+    }
+
+    public UsuarioResponseDTO actualizarUsuario(Long id, UsuarioUpdateDTO dto) {
+<span class="fc" id="L79">        Usuario usuario = usuarioRepository.findById(id)</span>
+<span class="pc" id="L80">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Usuario no encontrado&quot;));</span>
+
+<span class="fc" id="L82">        String correoLimpio = dto.getCorreo().trim();</span>
+<span class="fc" id="L83">        Optional&lt;Usuario&gt; existentePorCorreo = usuarioRepository.findByCorreo(correoLimpio);</span>
+<span class="pc bpc" id="L84" title="3 of 4 branches missed.">        if (existentePorCorreo.isPresent() &amp;&amp; !existentePorCorreo.get().getId().equals(id)) {</span>
+<span class="nc" id="L85">            throw new ConflictException(&quot;El correo ya está en uso por otro usuario&quot;);</span>
+        }
+
+<span class="fc" id="L88">        usuario.setNombre(dto.getNombre().trim());</span>
+<span class="fc" id="L89">        usuario.setCorreo(correoLimpio);</span>
+<span class="fc" id="L90">        usuario.setRol(dto.getRol());</span>
+
+<span class="pc bpc" id="L92" title="2 of 4 branches missed.">        if (dto.getPassword() != null &amp;&amp; !dto.getPassword().isBlank()) {</span>
+<span class="fc" id="L93">            usuario.setPassword(passwordEncoder.encode(dto.getPassword()));</span>
+        }
+
+<span class="fc" id="L96">        return UsuarioResponseDTO.fromEntity(usuarioRepository.save(usuario));</span>
+    }
+
+    @Transactional
+    public void eliminarUsuario(Long id, String correoAdminActual) {
+<span class="fc" id="L101">        Usuario usuario = usuarioRepository.findById(id)</span>
+<span class="pc" id="L102">                .orElseThrow(() -&gt; new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;Usuario no encontrado&quot;));</span>
+
+<span class="pc bpc" id="L104" title="1 of 4 branches missed.">        if (correoAdminActual != null &amp;&amp; usuario.getCorreo().equalsIgnoreCase(correoAdminActual.trim())) {</span>
+<span class="fc" id="L105">            throw new ConflictException(&quot;No puedes eliminar tu propia cuenta de administrador&quot;);</span>
+        }
+
+        // Desvincular solicitudes asociadas para evitar error de llave foránea en PostgreSQL
+<span class="fc" id="L109">        List&lt;SolicitudEvaluacion&gt; solicitudesAsignadas = solicitudRepository.findByResponsableId(id);</span>
+<span class="pc bpc" id="L110" title="1 of 2 branches missed.">        if (!solicitudesAsignadas.isEmpty()) {</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">            for (SolicitudEvaluacion sol : solicitudesAsignadas) {</span>
+<span class="fc" id="L112">                sol.setResponsable(null);</span>
+            }
+<span class="fc" id="L114">            solicitudRepository.saveAll(solicitudesAsignadas);</span>
+        }
+
+<span class="fc" id="L117">        usuarioRepository.delete(usuario);</span>
+<span class="fc" id="L118">    }</span>
+
+    public Usuario validarCredenciales(String correo, String passwordIngresada) {
+<span class="fc" id="L121">        Usuario usuario = usuarioRepository.findByCorreo(correo)</span>
+<span class="pc" id="L122">                .orElseThrow(() -&gt; new RuntimeException(&quot;Credenciales inválidas&quot;));</span>
+
+<span class="fc bfc" id="L124" title="All 2 branches covered.">        if (!passwordEncoder.matches(passwordIngresada, usuario.getPassword())) {</span>
+<span class="fc" id="L125">            throw new RuntimeException(&quot;Credenciales inválidas&quot;);</span>
+        }
+
+<span class="fc" id="L128">        return usuario;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

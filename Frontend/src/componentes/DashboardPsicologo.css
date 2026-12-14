@@ -1,0 +1,3865 @@
+/* =========================================================
+   WORKSPACE GENERAL & BARRA SUPERIOR
+   ========================================================= */
+.trello-workspace {
+  width: 100vw;
+  min-height: 100vh;
+  background: linear-gradient(145deg, #0b192c 0%, #0f2942 55%, #0a192f 100%);
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+.trello-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #0b192c;
+  color: #38bdf8;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.trello-topbar {
+  height: 60px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.trello-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.trello-brand:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.brand-wave {
+  width: 32px;
+  height: 32px;
+  background: #0284c7;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.4px;
+}
+
+.workspace-badge {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.workspace-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.nav-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #cbd5e1;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-tab-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-tab-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+}
+
+.tab-pill {
+  background: rgba(15, 23, 42, 0.45);
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.btn-trello-refresh {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-trello-refresh:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+@keyframes spinRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-refresh {
+  animation: spinRotate 0.9s linear infinite;
+}
+
+.btn-trello-create {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+
+.btn-trello-create:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(56, 189, 248, 0.45);
+}
+
+.user-profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #e2e8f0;
+}
+
+.btn-trello-logout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-trello-logout:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* =========================================================
+   VISTA 1: MAIN VIEW (OVERVIEW & MÉTRICAS)
+   ========================================================= */
+.overview-container {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 32px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.overview-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 22px 28px;
+  border-radius: 14px;
+}
+
+.overview-welcome h1 {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 6px 0;
+  color: #ffffff;
+}
+
+.overview-welcome p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.btn-go-board {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+}
+
+.btn-go-board:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.kpi-card {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+.kpi-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.kpi-icon-box.blue { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+.kpi-icon-box.purple { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+.kpi-icon-box.green { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.kpi-icon-box.cyan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; }
+
+.kpi-details { display: flex; flex-direction: column; }
+.kpi-label { font-size: 12px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.kpi-value { font-size: 28px; font-weight: 800; color: #ffffff; margin: 2px 0; }
+.kpi-sub { font-size: 12px; color: #64748b; }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.chart-card {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.chart-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-subtitle { font-size: 12px; color: #64748b; }
+.pipeline-bars, .familia-distribution { display: flex; flex-direction: column; gap: 14px; }
+.pipeline-row-label, .familia-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.pipeline-row-label .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.pipeline-track {
+  width: 100%;
+  height: 8px;
+  background: #0f172a;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pipeline-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.familia-stat-number { font-size: 12px; color: #94a3b8; font-weight: 600; }
+
+.evaluation-summary-boxes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.eval-stat-box {
+  padding: 16px 10px;
+  border-radius: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eval-stat-box.apto { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399; }
+.eval-stat-box.obs { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; }
+.eval-stat-box.no-apto { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; }
+
+.eval-num { font-size: 24px; font-weight: 800; }
+.eval-title { font-size: 11px; font-weight: 600; }
+.eval-helper-note {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: auto 0 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.recent-candidates-card {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.recent-header h3 { margin: 0 0 4px 0; font-size: 17px; color: #ffffff; }
+.recent-header p { margin: 0 0 16px 0; font-size: 13px; color: #94a3b8; }
+.table-responsive { overflow-x: auto; }
+.ats-table { width: 100%; border-collapse: collapse; text-align: left; }
+.ats-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  padding: 12px 14px;
+  border-bottom: 1px solid #334155;
+}
+.ats-table td {
+  padding: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+  vertical-align: middle;
+}
+.ats-table tbody tr { cursor: pointer; transition: background 0.15s; }
+.ats-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+.table-candidate-cell { display: flex; align-items: center; gap: 10px; }
+.mini-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #0284c7;
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.candidate-strong { font-weight: 700; color: #f8fafc; }
+.candidate-sub { font-size: 11px; color: #64748b; }
+.table-cargo-text { margin-top: 4px; color: #cbd5e1; font-weight: 500; }
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.5);
+}
+.stage-badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+.ia-snippet-cell { max-width: 320px; }
+.ia-preview-text { display: flex; align-items: flex-start; gap: 6px; color: #cbd5e1; font-size: 12px; line-height: 1.4; }
+.ia-inline-icon { color: #38bdf8; flex-shrink: 0; margin-top: 2px; }
+.no-ia-text { color: #64748b; font-style: italic; font-size: 12px; }
+.btn-table-view {
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-table-view:hover { background: #0284c7; color: #ffffff; }
+
+/* =========================================================
+   VISTA 2: TABLERO KANBAN PROPORCIONAL Y FILTROS INTUITIVOS
+   ========================================================= */
+.trello-board-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 20px 28px 32px;
+  gap: 20px;
+}
+
+.kanban-filter-toolbar {
+  background: rgba(30, 41, 59, 0.75);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.toolbar-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.board-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.board-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.board-title-group h2 {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0 0 2px 0;
+  color: #ffffff;
+}
+
+.board-subtitle-text {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.kanban-Controls-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kanban-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.kanban-search-box .search-icon {
+  position: absolute;
+  left: 12px;
+  color: #38bdf8;
+  font-size: 15px;
+}
+
+.kanban-search-box input {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #ffffff;
+  padding: 9px 34px 9px 36px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  width: 290px;
+  transition: all 0.2s;
+}
+
+.kanban-search-box input:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+.clear-input-btn {
+  position: absolute;
+  right: 8px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.btn-clear-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-clear-filters:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.filter-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.filter-label-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-right: 4px;
+}
+
+.area-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.area-filter-pill:hover {
+  border-color: #64748b;
+  transform: translateY(-1px);
+}
+
+.area-filter-pill.active-all {
+  background: #38bdf8;
+  color: #0f172a;
+  border-color: #38bdf8;
+  font-weight: 700;
+}
+
+.pill-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.pill-counter {
+  background: rgba(255, 255, 255, 0.12);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.area-filter-pill.active-all .pill-counter {
+  background: rgba(15, 23, 42, 0.2);
+  color: #0f172a;
+}
+
+/* =========================================================
+   GRID KANBAN DE PANTALLA COMPLETA (4 COLUMNAS PROPORCIONALES)
+   ========================================================= */
+.trello-lists-canvas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(290px, 1fr));
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 16px;
+}
+
+.trello-list {
+  background: #161f30;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  width: 100%;
+  max-height: calc(100vh - 235px);
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.trello-list.drag-over-list {
+  border-color: #38bdf8;
+  background: #1e293b;
+}
+
+.trello-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 4px 4px 0 0;
+}
+
+.list-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.list-color-bar {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.trello-list-header h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.trello-list-count {
+  background: #0f172a;
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.trello-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 4px 2px 8px;
+}
+
+.trello-card {
+  background-color: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: grab;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: all 0.15s ease;
+}
+
+.trello-card:hover {
+  background-color: #263349;
+  border-color: #38bdf8;
+  transform: translateY(-2px);
+}
+
+.trello-card:active {
+  cursor: grabbing;
+}
+
+.trello-card-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.trello-label-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 5px;
+  letter-spacing: 0.2px;
+}
+
+.trello-label-pill.small {
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.trello-eval-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.trello-eval-pill.eval-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.trello-eval-pill.eval-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+.trello-card-title {
+  margin: 0 0 4px 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.trello-card-subtitle {
+  margin: 0 0 10px 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.ia-analyzing-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+@keyframes pulseIa {
+  0% { opacity: 0.5; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.5; transform: scale(0.95); }
+}
+
+.spin-icon {
+  animation: pulseIa 1.2s infinite ease-in-out;
+}
+
+.trello-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.trello-card-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.trello-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #94a3b8;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.trello-badge.ia-badge {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.trello-card-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.trello-empty-slot {
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 26px 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.trello-add-card-btn {
+  margin-top: 10px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.trello-add-card-btn:hover {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+/* =========================================================
+   MODAL MODERNO DE CREACIÓN DE POSTULACIÓN
+   ========================================================= */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(6, 12, 24, 0.78);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modern-create-modal {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 640px;
+  color: #f8fafc;
+  padding: 28px 32px;
+  position: relative;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.create-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.create-header-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.create-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+}
+
+.create-header-title h3 { margin: 0 0 4px 0; font-size: 20px; font-weight: 800; }
+.create-header-title p { margin: 0; font-size: 13px; color: #94a3b8; }
+.create-header-title strong { color: #38bdf8; }
+
+.create-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.create-modal-form { display: flex; flex-direction: column; gap: 16px; }
+.create-form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.create-field { display: flex; flex-direction: column; gap: 7px; }
+.create-field label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+.create-field label span { color: #f87171; }
+
+.create-field input,
+.create-field select,
+.create-field textarea {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #ffffff;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-family: inherit;
+  color-scheme: dark;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.create-field input:focus,
+.create-field select:focus,
+.create-field textarea:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+.modern-cv-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 2px dashed #334155;
+  border-radius: 12px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.modern-cv-dropzone:hover {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.dropzone-icon { font-size: 28px; color: #38bdf8; flex-shrink: 0; }
+.dropzone-texts { display: flex; flex-direction: column; gap: 3px; }
+.dropzone-texts strong { font-size: 13.5px; color: #f1f5f9; }
+.dropzone-texts span { font-size: 11.5px; color: #64748b; }
+
+.create-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.btn-guardar-modern {
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  border: none;
+  color: #ffffff;
+  padding: 10px 22px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+}
+
+.btn-guardar-modern:hover { background: #0284c7; }
+
+/* =========================================================
+   MODALES DE DETALLE Y EVALUACIÓN
+   ========================================================= */
+.trello-detail-modal {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 780px;
+  color: #f1f5f9;
+  padding: 26px 28px;
+  position: relative;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.trello-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: #cbd5e1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.trello-modal-close:hover { background: rgba(255, 255, 255, 0.15); color: #ffffff; }
+.trello-modal-header { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+
+.modal-avatar-large {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.modal-title-row h2 { margin: 0; font-size: 22px; color: #ffffff; }
+
+.modal-id-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.6);
+  color: #94a3b8;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.modal-subtitle-list { margin: 4px 0 0 0; font-size: 13px; color: #9fadbc; }
+.underline-stage { text-decoration: underline; color: #38bdf8; font-weight: 600; }
+
+.trello-modal-body { display: grid; grid-template-columns: 1fr 200px; gap: 24px; }
+.trello-modal-main { display: flex; flex-direction: column; gap: 20px; }
+
+.trello-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+
+.meta-item { display: flex; flex-direction: column; gap: 4px; }
+.meta-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+.meta-val { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #e2e8f0; font-weight: 500; }
+
+.trello-section-block { display: flex; flex-direction: column; gap: 8px; }
+.section-block-title { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #ffffff; }
+.section-block-title h4 { margin: 0; font-size: 15px; font-weight: 700; }
+.icon-cyan { color: #38bdf8; }
+
+.btn-mini-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-mini-refresh:hover { background: #0284c7; color: #ffffff; }
+
+.ia-content-box {
+  margin: 0;
+  background: rgba(2, 132, 199, 0.14);
+  border-left: 4px solid #38bdf8;
+  padding: 14px 16px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #e0f2fe;
+  white-space: pre-wrap;
+}
+
+.description-box {
+  background: #0f172a;
+  padding: 14px 16px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.eval-result-card {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 14px 16px;
+  border-radius: 8px;
+}
+
+.eval-status-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+.eval-highlight { color: #34d399; }
+.eval-result-card p { margin: 0; font-size: 13px; color: #cbd5e1; }
+.eval-pending-box { background: #0f172a; padding: 12px 16px; border-radius: 8px; font-size: 13px; color: #94a3b8; }
+
+.trello-modal-sidebar { display: flex; flex-direction: column; gap: 8px; }
+.trello-modal-sidebar h5 { margin: 0 0 4px 0; font-size: 11px; text-transform: uppercase; color: #9fadbc; letter-spacing: 0.5px; }
+
+.sidebar-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #e2e8f0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.sidebar-action-btn:hover:not(:disabled) { border-color: #38bdf8; background: #162235; }
+.sidebar-action-btn.current-stage { opacity: 0.45; cursor: default; }
+.sidebar-action-btn .dot { width: 8px; height: 8px; border-radius: 50%; }
+.sidebar-action-btn.primary-eval-btn { background: #0284c7; border-color: #0284c7; color: #ffffff; }
+.sidebar-action-btn.primary-eval-btn:hover { background: #0369a1; }
+.sidebar-action-btn.danger-btn { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+.sidebar-action-btn.danger-btn:hover { background: #ef4444; color: #ffffff; }
+
+.modal-content {
+  background: #1e293b;
+  border: 1px solid #334155;
+  padding: 24px;
+  border-radius: 14px;
+  width: 420px;
+  color: #f1f5f9;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.modal-actions {
+  margin-top: 12px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.modal-select,
+.modal-textarea {
+  padding: 10px;
+  background: #0f172a;
+  color: white;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font-family: inherit;
+}
+
+.modal-textarea:focus,
+.modal-select:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.modal-buttons { display: flex; justify-content: flex-end; gap: 12px; }
+.btn-cancelar {
+  background: transparent;
+  border: 1px solid #64748b;
+  color: #cbd5e1;
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn-guardar {
+  background: #0ea5e9;
+  border: none;
+  color: white;
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 1250px) {
+  .trello-lists-canvas {
+    grid-template-columns: repeat(4, minmax(280px, 1fr));
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .create-form-grid-2,
+  .trello-modal-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   LAYOUT CON SIDEBAR Y NUEVOS MÓDULOS
+   ========================================================= */
+.portal-shell {
+  display: flex;
+  flex: 1;
+  min-height: calc(100vh - 60px);
+}
+
+.portal-sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: rgba(15, 23, 42, 0.85);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+  padding: 12px 10px 4px;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.sidebar-nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.sidebar-nav-item.active {
+  background: rgba(2, 132, 199, 0.22);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.sidebar-pill {
+  margin-left: auto;
+  background: rgba(15, 23, 42, 0.7);
+  color: #38bdf8;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.portal-content-area {
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.module-success-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.module-empty-msg {
+  color: #94a3b8;
+  font-size: 14px;
+  padding: 20px 0;
+}
+
+.status-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid;
+}
+
+.status-toggle-btn.is-active {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #34d399;
+}
+
+.status-toggle-btn.is-inactive {
+  background: rgba(100, 116, 139, 0.16);
+  border-color: rgba(100, 116, 139, 0.4);
+  color: #94a3b8;
+}
+
+.table-action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-table-danger {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-table-danger:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.usuarios-layout-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.roles-info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .portal-shell {
+    flex-direction: column;
+  }
+  .portal-sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .sidebar-group-title {
+    display: none;
+  }
+  .sidebar-nav-item {
+    width: auto;
+  }
+  .usuarios-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Badges y alertas de estado IA */
+.trello-badge.ia-error-badge {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.trello-badge.ia-score-badge {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.ia-error-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fbbf24;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ia-inline-icon.error {
+  color: #fbbf24;
+  margin-top: 0;
+}
+
+.pipeline-label-left {
+  display: flex;
+  align-items: center;
+}
+
+/* =========================================================
+   PULIDO VISUAL FINAL: SCROLLBARS, TOASTS Y ESTADOS VACÍOS
+   ========================================================= */
+.trello-workspace *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.trello-workspace *::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.45);
+  border-radius: 999px;
+}
+
+.trello-workspace *::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+.trello-workspace *::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.55);
+}
+
+.area-filter-pill.pill-empty {
+  opacity: 0.48;
+}
+
+.area-filter-pill.pill-empty:hover {
+  opacity: 0.9;
+}
+
+.trello-empty-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-slot-icon {
+  font-size: 22px;
+  color: #475569;
+}
+
+.btn-eliminar-confirm {
+  background: #ef4444;
+  border: none;
+  color: #ffffff;
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+
+.btn-eliminar-confirm:hover {
+  background: #dc2626;
+}
+
+/* Notificaciones Toast */
+.toast-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 380px;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  animation: toastSlideIn 0.22s ease-out;
+}
+
+.toast-item.toast-success {
+  border-left: 4px solid #10b981;
+}
+
+.toast-item.toast-error {
+  border-left: 4px solid #ef4444;
+}
+
+.toast-item.toast-info {
+  border-left: 4px solid #38bdf8;
+}
+
+.toast-icon {
+  display: flex;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.toast-success .toast-icon { color: #34d399; }
+.toast-error .toast-icon { color: #f87171; }
+.toast-info .toast-icon { color: #38bdf8; }
+
+.toast-text {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  padding: 2px;
+}
+
+.toast-close:hover {
+  color: #ffffff;
+}
+
+/* =========================================================
+   REDISEÑO EJECUTIVO: SUBTABS Y RENDIMIENTO DEL EQUIPO (ADMIN)
+   ========================================================= */
+.overview-welcome-pro {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 22px 28px 18px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.welcome-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.welcome-top-row h1 {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 6px 0;
+  color: #ffffff;
+}
+
+.welcome-top-row p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.metrics-subtabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+}
+
+.metrics-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.metrics-subtab-btn:hover {
+  color: #ffffff;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.metrics-subtab-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+}
+
+.subtab-count {
+  background: rgba(15, 23, 42, 0.45);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+}
+
+.subtab-alert-dot {
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Alerta accionable de postulaciones sin asignar */
+.unassigned-alert-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.08));
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  border-radius: 14px;
+  padding: 18px 22px;
+}
+
+.unassigned-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.unassigned-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.unassigned-alert-left h4 {
+  margin: 0 0 4px 0;
+  font-size: 15.5px;
+  color: #fef3c7;
+}
+
+.unassigned-alert-left p {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.btn-assign-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f59e0b;
+  color: #0f172a;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s;
+}
+
+.btn-assign-now:hover {
+  background: #fbbf24;
+  transform: translateY(-1px);
+}
+
+.kpi-icon-box.amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.kpi-card-warn {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+/* Barra de controles del equipo */
+.team-controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 22px;
+  border-radius: 14px;
+}
+
+.team-controls-title h3 {
+  margin: 0 0 3px 0;
+  font-size: 17px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-controls-title span {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.team-controls-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.team-sort-select {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.team-sort-select:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+/* Grid de Tarjetas Ejecutivas de Psicólogos */
+.psychologist-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.psi-scorecard {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.psi-scorecard:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-2px);
+}
+
+.psi-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.psi-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.psi-avatar-xl {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.35);
+}
+
+.psi-identity h4 {
+  margin: 0 0 2px 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.psi-identity span {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.workload-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid;
+}
+
+.workload-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.workload-pill.load-free { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #34d399; }
+.workload-pill.load-ok { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8; }
+.workload-pill.load-warn { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); color: #fbbf24; }
+.workload-pill.load-high { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #f87171; }
+
+/* Anillo SVG + Cuadrante de 4 Métricas */
+.psi-card-metrics-body {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.ring-container {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.ring-svg {
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  stroke: #0f172a;
+}
+
+.ring-progress {
+  stroke: #10b981;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.ring-center-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-center-text strong {
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.ring-center-text span {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.psi-stat-quad {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.psi-mini-tile {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.psi-tile-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.psi-tile-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.psi-tile-value.amber { color: #fbbf24; }
+.psi-tile-value.purple { color: #c084fc; }
+.psi-tile-value.green { color: #34d399; }
+
+/* Sección de Dictámenes con Barra Apilada */
+.psi-verdicts-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.psi-verdicts-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.psi-verdicts-top strong {
+  color: #ffffff;
+}
+
+.verdict-stacked-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #0f172a;
+  overflow: hidden;
+  display: flex;
+}
+
+.vbar-seg.apto { background: #10b981; height: 100%; }
+.vbar-seg.obs { background: #f59e0b; height: 100%; }
+.vbar-seg.no-apto { background: #ef4444; height: 100%; }
+.vbar-empty { width: 100%; height: 100%; background: rgba(148, 163, 184, 0.14); }
+
+.verdict-legend-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.vlegend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vlegend-item strong {
+  color: #f8fafc;
+}
+
+.vdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.vdot.apto { background: #10b981; }
+.vdot.obs { background: #f59e0b; }
+.vdot.no-apto { background: #ef4444; }
+
+/* Pie de Tarjeta */
+.psi-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.psi-footer-metric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.psi-footer-metric span {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.psi-footer-metric strong {
+  font-size: 14.5px;
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.psi-footer-divider {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Comparativa de Carga Laboral */
+.workload-comparison-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.workload-comp-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 180px;
+  align-items: center;
+  gap: 16px;
+}
+
+.workload-comp-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.workload-comp-track {
+  height: 12px;
+  background: #0f172a;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+}
+
+.workload-bar-active {
+  background: #a855f7;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.workload-bar-closed {
+  background: #10b981;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.workload-comp-totals {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comp-tag-active { color: #c084fc; }
+.comp-tag-closed { color: #34d399; }
+
+@media (max-width: 1100px) {
+  .psychologist-cards-grid {
+    grid-template-columns: 1fr;
+  }
+  .workload-comp-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .workload-comp-totals {
+    justify-content: flex-start;
+  }
+}
+
+/* =========================================================
+   NOTA REVISIÓN HUMANA IA + AGENDAMIENTO DE ENTREVISTAS
+   ========================================================= */
+.ia-human-review-notice {
+  margin-top: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: #fde68a;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.ia-human-review-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #fbbf24;
+  font-size: 15px;
+}
+
+.calendar-action-btn {
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+.calendar-action-btn:hover {
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.calendar-ready-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  font-size: 13px;
+  color: #d1fae5;
+}
+
+.btn-google-calendar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #10b981;
+  color: #0f172a;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.btn-google-calendar:hover {
+  background: #34d399;
+}
+
+/* =========================================================
+   FILTROS DE FECHA + AVISO ENTREVISTA + AGENDA CALENDAR
+   ========================================================= */
+.date-filter-row {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.date-segmented-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  padding: 4px;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+
+.date-pill-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.date-pill-btn:hover {
+  background: rgba(56, 189, 248, 0.12);
+  color: #ffffff;
+}
+
+.date-pill-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
+}
+
+.recent-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.table-show-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.btn-show-more-rows {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-show-more-rows:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #ffffff;
+}
+
+.kanban-interview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.modal-interview-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e0f2fe;
+}
+
+.modal-interview-summary svg {
+  font-size: 20px;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.modal-interview-summary strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.modal-interview-summary span {
+  font-size: 12px;
+  color: #bae6fd;
+}
+
+.mandatory-interview-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 24px 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #e9d5ff;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.mandatory-interview-banner svg {
+  font-size: 17px;
+  color: #c084fc;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Vista Agenda de Entrevistas */
+.calendar-top-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cal-stat-chip {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 110px;
+}
+
+.cal-stat-chip span {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.cal-stat-chip strong {
+  font-size: 20px;
+  color: #ffffff;
+}
+
+.calendar-admin-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.calendar-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.calendar-main-card,
+.calendar-side-card {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.calendar-nav-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.calendar-nav-header h2 {
+  margin: 0;
+  font-size: 19px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calendar-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cal-nav-btn,
+.cal-today-btn {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.cal-nav-btn:hover,
+.cal-today-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.calendar-weekdays-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.calendar-weekday-cell {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  padding: 6px 0;
+}
+
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.calendar-day-cell {
+  min-height: 92px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.calendar-day-cell:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.calendar-day-cell.other-month {
+  opacity: 0.4;
+}
+
+.calendar-day-cell.is-today {
+  border-color: #38bdf8;
+}
+
+.calendar-day-cell.is-selected {
+  background: rgba(2, 132, 199, 0.22);
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.day-number-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.day-number {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.day-event-count {
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.day-events-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.day-event-pill {
+  background: rgba(168, 85, 247, 0.22);
+  border-left: 3px solid #a855f7;
+  color: #e9d5ff;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-event-more {
+  font-size: 10.5px;
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.calendar-side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.calendar-side-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.calendar-side-header h3 {
+  margin: 0;
+  font-size: 15.5px;
+  color: #ffffff;
+  text-transform: capitalize;
+}
+
+.calendar-side-header span {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.calendar-empty-day {
+  margin: 0;
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.calendar-agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.agenda-item-card {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agenda-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.agenda-time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.agenda-candidate-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.agenda-candidate-row strong {
+  display: block;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.agenda-candidate-row span {
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.agenda-meta-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.agenda-meta-lines span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agenda-notes {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+  background: rgba(30, 41, 59, 0.7);
+  padding: 8px 10px;
+  border-radius: 7px;
+}
+
+.agenda-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-agenda-gcal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  text-decoration: none;
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.btn-agenda-gcal:hover {
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.upcoming-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.upcoming-mini-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.upcoming-mini-row:hover {
+  border-color: #38bdf8;
+}
+
+.upcoming-date-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: rgba(2, 132, 199, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.upcoming-date-box strong {
+  font-size: 14px;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.upcoming-date-box span {
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  font-weight: 700;
+}
+
+.upcoming-info strong {
+  display: block;
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.upcoming-info span {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+@media (max-width: 1100px) {
+  .calendar-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   BANDEJA SIN ASIGNAR (CLAIM QUEUE)
+   ========================================================= */
+.sidebar-pill.pill-alert {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.inbox-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.inbox-card {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.inbox-card:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateY(-2px);
+}
+
+.inbox-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inbox-id-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #94a3b8;
+  background: rgba(15, 23, 42, 0.65);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.inbox-candidate-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.inbox-avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 14px;
+}
+
+.inbox-candidate-header h4 {
+  margin: 0;
+  font-size: 15.5px;
+  color: #ffffff;
+}
+
+.inbox-candidate-header p {
+  margin: 3px 0 0 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.inbox-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.55);
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.inbox-meta-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.inbox-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.btn-claim-postulacion {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #ffffff;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.btn-claim-postulacion:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.btn-claim-postulacion:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.claim-sidebar-btn {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+.inbox-empty-state {
+  text-align: center;
+  padding: 46px 24px;
+}
+
+.inbox-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+
+.inbox-empty-state h3 {
+  margin: 0 0 8px 0;
+  color: #ffffff;
+  font-size: 18px;
+}
+
+.inbox-empty-state p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13.5px;
+}
+
+/* =========================================================
+   SIDEBAR FIJO + ANTI-SCROLL HORIZONTAL + PREGUNTAS IA + UI
+   ========================================================= */
+.trello-workspace {
+  overflow-x: clip;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.trello-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 120;
+}
+
+.portal-shell {
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.portal-sidebar {
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.portal-content-area {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.overview-container,
+.trello-board-wrapper {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Evita que los popovers de fecha/hora se corten en el modal */
+.modern-create-modal.modal-picker-safe {
+  overflow: visible;
+}
+
+/* Resumen entrevista en modal con botón Google Calendar */
+.modal-interview-summary {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.modal-interview-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Apartado dedicado de Preguntas Sugeridas por IA */
+.ia-questions-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.ia-questions-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #7dd3fc;
+  margin-bottom: 10px;
+}
+
+.ia-questions-header h5 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.ia-questions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ia-question-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.ia-question-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(2, 132, 199, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Botón Devolver a Bandeja + Badges de Rol */
+.return-inbox-btn {
+  border-color: rgba(245, 158, 11, 0.38) !important;
+  color: #fcd34d !important;
+}
+
+.return-inbox-btn:hover {
+  background: rgba(245, 158, 11, 0.14) !important;
+}
+
+.readonly-role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.field-helper-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+.self-user-tag {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.btn-table-danger:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   TEMA CORPORATIVO AQUACHILE — OCÉANO PROFUNDO & CRISTAL
+   (Cada bloque 1-6 se puede comentar o quitar por separado)
+   ========================================================= */
+
+/* --- 1. FONDO MARINO CON LUZ DE SUPERFICIE Y CURVAS BATIMÉTRICAS --- */
+.trello-workspace {
+  background-color: #071324;
+  background-image:
+    radial-gradient(ellipse 85% 42% at 55% -6%, rgba(14, 165, 233, 0.2) 0%, rgba(2, 132, 199, 0.06) 44%, transparent 74%),
+    radial-gradient(ellipse 50% 45% at 96% 92%, rgba(8, 145, 178, 0.11) 0%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-width='1.1' stroke-opacity='0.055'%3E%3Cpath d='M-40,68 C95,12 220,126 355,68 C485,12 565,108 680,58'/%3E%3Cpath d='M-40,118 C115,58 235,178 375,114 C505,54 575,158 680,108'/%3E%3Cpath d='M-40,174 C105,114 250,232 395,164 C515,104 590,208 680,158'/%3E%3Cpath d='M-40,236 C125,180 260,290 415,224 C530,174 600,268 680,222'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+.portal-content-area {
+  background: transparent;
+}
+
+/* --- 2. OLAS VECTORIALES Y LÍNEA LUMINOSA EN CABECERAS --- */
+.overview-welcome,
+.overview-welcome-pro,
+.kanban-filter-toolbar {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(16, 35, 62, 0.84) 0%, rgba(11, 25, 46, 0.88) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.overview-welcome::before,
+.overview-welcome-pro::before,
+.kanban-filter-toolbar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #0ea5e9 30%, #7dd3fc 55%, transparent 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.overview-welcome::after,
+.overview-welcome-pro::after,
+.kanban-filter-toolbar::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 460px;
+  height: 110px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 110' preserveAspectRatio='none'%3E%3Cpath d='M0,110 C95,88 155,34 255,58 C335,77 392,26 460,40 L460,110 Z' fill='%230ea5e9' fill-opacity='0.11'/%3E%3Cpath d='M45,110 C140,78 215,98 305,66 C375,41 420,60 460,54 L460,110 Z' fill='%2338bdf8' fill-opacity='0.09'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.overview-welcome > *,
+.overview-welcome-pro > *,
+.kanban-filter-toolbar > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- 3. EFECTO CRISTAL SUMERGIDO (GLASSMORPHISM) EN SIDEBAR Y TARJETAS --- */
+.trello-topbar {
+  background: rgba(8, 20, 38, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+}
+
+.portal-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: rgba(9, 22, 41, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-right: 1px solid rgba(56, 189, 248, 0.13);
+}
+
+.sidebar-nav-item.active {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.22) 0%, rgba(14, 165, 233, 0.06) 100%);
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+
+.kpi-card,
+.chart-card,
+.recent-candidates-card,
+.calendar-main-card,
+.calendar-side-card,
+.inbox-card,
+.psi-scorecard,
+.team-controls-bar {
+  background: rgba(16, 31, 53, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(125, 211, 252, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 28px rgba(3, 10, 22, 0.28);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover,
+.inbox-card:hover,
+.psi-scorecard:hover {
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(125, 211, 252, 0.14),
+    0 14px 32px rgba(2, 132, 199, 0.14);
+}
+
+.trello-list {
+  background: rgba(13, 27, 46, 0.76);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(125, 211, 252, 0.11);
+}
+
+.trello-card {
+  background: rgba(19, 36, 61, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.trello-card:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.16);
+}
+
+/* --- 4. REFLEJO DE AGUA EN BOTONES PRINCIPALES --- */
+.btn-trello-create,
+.btn-go-board,
+.btn-claim-postulacion,
+.btn-guardar-modern,
+.btn-assign-now {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #06b6d4 100%);
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.18s ease;
+}
+
+.btn-trello-create::before,
+.btn-go-board::before,
+.btn-claim-postulacion::before,
+.btn-guardar-modern::before,
+.btn-assign-now::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-trello-create:hover:not(:disabled)::before,
+.btn-go-board:hover:not(:disabled)::before,
+.btn-claim-postulacion:hover:not(:disabled)::before,
+.btn-guardar-modern:hover:not(:disabled)::before,
+.btn-assign-now:hover:not(:disabled)::before {
+  left: 165%;
+}
+
+.btn-trello-create:hover:not(:disabled),
+.btn-go-board:hover:not(:disabled),
+.btn-claim-postulacion:hover:not(:disabled),
+.btn-guardar-modern:hover:not(:disabled),
+.btn-assign-now:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.42);
+}
+
+/* --- 5. LOGO VECTORIAL + PIE TEMÁTICO DEL SIDEBAR --- */
+.brand-wave {
+  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+}
+
+.sidebar-aqua-footer {
+  margin-top: auto;
+  padding-top: 24px;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  background: linear-gradient(180deg, rgba(12, 30, 54, 0.45) 0%, rgba(8, 22, 40, 0.9) 100%);
+  min-height: 76px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sidebar-footer-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sidebar-footer-caption {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sidebar-footer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+  flex-shrink: 0;
+}
+
+.sidebar-footer-caption strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #e0f2fe;
+  letter-spacing: 0.2px;
+}
+
+.sidebar-footer-caption span {
+  display: block;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+/* --- 6. ACENTO SALMÓN / CORAL EN ALERTAS Y PENDIENTES --- */
+.sidebar-pill.pill-alert {
+  background: rgba(251, 113, 133, 0.18);
+  color: #fda4af;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.16);
+}
+
+.subtab-alert-dot {
+  background: rgba(251, 113, 133, 0.18) !important;
+  color: #fda4af !important;
+  border: 1px solid rgba(251, 113, 133, 0.42);
+}
+
+.unassigned-alert-banner {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.13) 0%, rgba(249, 115, 22, 0.08) 100%);
+  border-color: rgba(251, 113, 133, 0.36);
+}
+
+.unassigned-icon-circle {
+  background: rgba(251, 113, 133, 0.2);
+  color: #fb7185;
+}
+
+.kpi-card.kpi-card-warn {
+  border-color: rgba(251, 113, 133, 0.36);
+}
+
+/* =========================================================
+   NUEVAS VISTAS Y CONTROLES: FINALIZADAS, NUEVA POSTULACIÓN,
+   FILTRO POR PSICÓLOGO Y ACTIVIDAD RECIENTE
+   ========================================================= */
+
+/* Badge verde en sidebar para Finalizadas */
+.sidebar-pill.pill-success {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+/* Selector de Psicólogo en Kanban y Finalizadas */
+.psi-filter-select-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.psi-select-icon {
+  position: absolute;
+  left: 12px;
+  color: #38bdf8;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.psi-filter-select {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  padding: 9px 14px 9px 36px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 220px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.psi-filter-select:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+/* Tarjeta en modo solo lectura (Analista) */
+.trello-card.card-readonly {
+  cursor: pointer;
+}
+
+.trello-card.card-readonly:active {
+  cursor: pointer;
+}
+
+/* Chip de psicólogo responsable dentro de tarjetas Kanban (Admin / Analista) */
+.kanban-psi-owner-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  margin-bottom: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(168, 85, 247, 0.14);
+  border: 1px solid rgba(192, 132, 252, 0.32);
+  color: #d8b4fe;
+  font-size: 11px;
+  font-weight: 600;
+  max-width: 155px;
+}
+
+.kanban-psi-owner-chip svg {
+  flex-shrink: 0;
+}
+
+.kanban-psi-owner-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Burbuja (i) y aviso informativo en columna Finalizadas */
+.info-bubble-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.18s ease;
+}
+
+.info-bubble-btn:hover,
+.info-bubble-btn.is-open {
+  background: #10b981;
+  border-color: #10b981;
+  color: #062118;
+  transform: scale(1.06);
+}
+
+.finalized-info-popover {
+  margin: 0 2px 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(6, 78, 59, 0.36);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: #d1fae5;
+  font-size: 12.2px;
+  line-height: 1.5;
+}
+
+.finalized-info-popover-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.finalized-info-popover-top strong {
+  color: #6ee7b7;
+  font-size: 12.5px;
+}
+
+.finalized-info-close {
+  border: none;
+  background: transparent;
+  color: #a7f3d0;
+  cursor: pointer;
+  display: flex;
+  padding: 2px;
+  font-size: 15px;
+}
+
+.finalized-info-close:hover {
+  color: #ffffff;
+}
+
+.finalized-info-popover p {
+  margin: 0;
+}
+
+/* Columna Finalizadas como bandeja de cierre (Dropzone Tray) */
+.trello-list-finalized-tray {
+  border-color: rgba(16, 185, 129, 0.22);
+}
+
+.finalized-dropzone-tray {
+  flex: 1;
+  min-height: 310px;
+  border: 2px dashed rgba(52, 211, 153, 0.32);
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 185, 129, 0.06) 0%,
+    rgba(6, 78, 59, 0.14) 100%
+  );
+  padding: 26px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  transition: all 0.2s ease;
+}
+
+.finalized-dropzone-tray.is-drag-over {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.18);
+  box-shadow: inset 0 0 24px rgba(16, 185, 129, 0.2);
+}
+
+.finalized-tray-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: #34d399;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.finalized-dropzone-tray h4 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ecfdf5;
+}
+
+.finalized-dropzone-tray p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #94a3b8;
+}
+
+.finalized-tray-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.finalized-tray-counter strong {
+  color: #34d399;
+  font-size: 13.5px;
+}
+
+.btn-go-finalizadas {
+  margin-top: 6px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-go-finalizadas:hover {
+  background: #10b981;
+  border-color: #10b981;
+  color: #062118;
+  transform: translateY(-1px);
+}
+
+/* Vista Postulaciones Finalizadas */
+.finalized-icon-badge {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+.finalizadas-count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.finalizadas-empty-state {
+  text-align: center;
+  padding: 46px 24px;
+}
+
+.finalizadas-empty-state h3 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.finalizadas-empty-state p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+
+.trello-eval-pill.eval-amber {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+/* Celda Psicólogo / Acción en Actividad Reciente */
+.activity-psi-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.activity-psi-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #e0f2fe;
+}
+
+.activity-psi-name svg {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.activity-psi-name.is-unassigned {
+  color: #fbbf24;
+}
+
+.activity-psi-name.is-unassigned svg {
+  color: #fbbf24;
+}
+
+.activity-psi-action {
+  font-size: 11.8px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+
+/* Aviso de bloqueo en Modal de Detalle cuando está Finalizada */
+.locked-stage-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 8px;
+}
+
+.locked-stage-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #34d399;
+  font-size: 14px;
+}
+
+/* Pantalla dedicada Nueva Postulación */
+.nueva-postulacion-card {
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 32px;
+}
+
+.new-post-success-banner {
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.nueva-post-info-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #bae6fd;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.nueva-post-info-strip svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #38bdf8;
+  font-size: 16px;
+}
+
+.nueva-post-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e0f2fe;
+  padding-bottom: 8px;
+  margin-top: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nueva-post-section-heading svg {
+  color: #38bdf8;
+}
+
+.field-input-error {
+  border-color: #ef4444 !important;
+  background: rgba(239, 68, 68, 0.08) !important;
+}
+
+.field-inline-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fca5a5;
+  margin-top: 2px;
+}
+
+.modern-cv-dropzone.dropzone-error {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+@media (max-width: 768px) {
+  .psi-filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .nueva-postulacion-card {
+    padding: 20px 18px;
+  }
+}
+
+.kanban-card-rut {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-top: -6px;
+  margin-bottom: 10px;
+  letter-spacing: 0.2px;
+}
+
+.meta-rut-val {
+  font-variant-numeric: tabular-nums;
+  color: #e0f2fe;
+}

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PostulacionPublicaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.controller</a> &gt; <span class="el_source">PostulacionPublicaController.java</span></div><h1>PostulacionPublicaController.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.controller;
+
+import com.duoc.aquachile.dto.CandidatoRequestDTO;
+import com.duoc.aquachile.model.SolicitudEvaluacion;
+import com.duoc.aquachile.service.SolicitudService;
+import com.duoc.aquachile.service.integration.SupabaseStorageService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/postulaciones/public&quot;)
+public class PostulacionPublicaController {
+
+    private final SolicitudService solicitudService;
+    private final SupabaseStorageService supabaseStorageService;
+
+<span class="fc" id="L23">    public PostulacionPublicaController(SolicitudService solicitudService, SupabaseStorageService supabaseStorageService) {</span>
+<span class="fc" id="L24">        this.solicitudService = solicitudService;</span>
+<span class="fc" id="L25">        this.supabaseStorageService = supabaseStorageService;</span>
+<span class="fc" id="L26">    }</span>
+
+    @PostMapping(consumes = {&quot;multipart/form-data&quot;})
+    public ResponseEntity&lt;SolicitudEvaluacion&gt; recibirPostulacion(
+            @RequestPart(&quot;candidato&quot;) @Valid CandidatoRequestDTO dto,
+            @RequestPart(value = &quot;cv&quot;, required = false) MultipartFile cv) {
+
+        // Si el candidato adjuntó un CV, lo subimos a Supabase
+<span class="pc bpc" id="L34" title="2 of 4 branches missed.">        if (cv != null &amp;&amp; !cv.isEmpty()) {</span>
+<span class="fc" id="L35">            String rutaArchivoEnSupabase = supabaseStorageService.subirCv(cv, dto.getNombre());</span>
+<span class="fc" id="L36">            dto.setUrlCv(rutaArchivoEnSupabase);</span>
+        }
+
+<span class="fc" id="L39">        SolicitudEvaluacion nuevaSolicitud = solicitudService.crearSolicitud(dto);</span>
+<span class="fc" id="L40">        return new ResponseEntity&lt;&gt;(nuevaSolicitud, HttpStatus.CREATED);</span>
+    }
+    @GetMapping(&quot;/estado&quot;)
+    public ResponseEntity&lt;List&lt;Map&lt;String, Object&gt;&gt;&gt; consultarEstadoPublico(
+            @RequestParam(required = false) String correo,
+            @RequestParam(required = false) String nombre) {
+
+<span class="fc" id="L47">        List&lt;SolicitudEvaluacion&gt; solicitudes = solicitudService.buscarSolicitudesPublicas(correo, nombre);</span>
+
+<span class="fc" id="L49">        List&lt;java.util.Map&lt;String, Object&gt;&gt; respuesta = solicitudes.stream().map(s -&gt; {</span>
+<span class="fc" id="L50">            java.util.Map&lt;String, Object&gt; item = new java.util.HashMap&lt;&gt;();</span>
+<span class="fc" id="L51">            item.put(&quot;id&quot;, s.getId());</span>
+<span class="fc" id="L52">            item.put(&quot;nombreCandidato&quot;, s.getCandidato().getNombre());</span>
+<span class="fc" id="L53">            item.put(&quot;correoCandidato&quot;, s.getCandidato().getCorreo());</span>
+<span class="fc" id="L54">            item.put(&quot;cargo&quot;, s.getCargo());</span>
+<span class="fc" id="L55">            item.put(&quot;familiaCargo&quot;, s.getFamiliaCargo());</span>
+<span class="fc" id="L56">            item.put(&quot;fechaSolicitud&quot;, s.getFechaSolicitud());</span>
+<span class="fc" id="L57">            item.put(&quot;estado&quot;, s.getEstado().name());</span>
+<span class="fc" id="L58">            return item;</span>
+<span class="fc" id="L59">        }).toList();</span>
+
+<span class="fc" id="L61">        return ResponseEntity.ok(respuesta);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

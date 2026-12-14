@@ -1,0 +1,468 @@
+/* =========================================================
+   PORTAL PRIVADO — CAPA DE TEMA "CALMA"
+   ---------------------------------------------------------
+   Se importa DESPUÉS de DashboardPsicologo.css y solo aplica
+   dentro de .trello-workspace (portal privado). Objetivos:
+   1. Tipografía Inter (profesional y legible).
+   2. Logo igual al del portal público (sin caja azul, Cinzel).
+   3. Menos saturación: botones repetidos en tono neutro que se
+      iluminan al pasar el mouse; sin brillos animados ni glows.
+   4. Tablas más legibles: encabezado con fondo, filas alternas,
+      separadores claros y fila resaltada al pasar el mouse.
+   5. Controles nativos (file, checkbox) acordes al portal.
+   Para revertir todo basta con quitar el import de este archivo.
+   ========================================================= */
+
+.trello-workspace {
+  --pt-bg-card: rgba(15, 29, 49, 0.82);
+  --pt-border: rgba(148, 163, 184, 0.14);
+  --pt-border-strong: rgba(148, 163, 184, 0.24);
+  --pt-text: #e2e8f0;
+  --pt-text-strong: #f8fafc;
+  --pt-muted: #94a3b8;
+  --pt-accent: #38bdf8;
+  --pt-accent-solid: #0369a1;
+  --pt-accent-solid-hover: #0284c7;
+  --pt-accent-soft: rgba(56, 189, 248, 0.1);
+  --pt-row-alt: rgba(148, 163, 184, 0.035);
+  --pt-row-hover: rgba(56, 189, 248, 0.06);
+
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.005em;
+}
+
+.trello-workspace button,
+.trello-workspace input,
+.trello-workspace select,
+.trello-workspace textarea {
+  font-family: inherit;
+}
+
+/* Títulos: un peso menos para que no "griten" */
+.trello-workspace h1,
+.trello-workspace h2,
+.trello-workspace h3 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Texto solo para lectores de pantalla */
+.trello-workspace .sr-only-calendar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------
+   1. LOGO (mismo que el portal público)
+   --------------------------------------------------------- */
+.trello-workspace .trello-brand {
+  gap: 10px;
+}
+
+.trello-workspace .brand-name-cinzel {
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.trello-workspace .brand-name-cinzel .cap-big {
+  font-size: 1.25em;
+  font-weight: 500;
+}
+
+.trello-workspace .brand-diamonds {
+  filter: drop-shadow(0 2px 6px rgba(6, 18, 36, 0.5));
+}
+
+.trello-workspace .workspace-badge {
+  background: transparent;
+  color: var(--pt-muted);
+  border-color: var(--pt-border-strong);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------
+   2. BOTONES: sin brillo animado ni resplandor
+   --------------------------------------------------------- */
+.trello-workspace .btn-trello-create::before,
+.trello-workspace .btn-go-board::before,
+.trello-workspace .btn-claim-postulacion::before,
+.trello-workspace .btn-guardar-modern::before,
+.trello-workspace .btn-assign-now::before {
+  display: none;
+}
+
+/* Acción principal de la página (una por pantalla): sólida, sobria */
+.trello-workspace .btn-trello-create,
+.trello-workspace .btn-go-board,
+.trello-workspace .btn-guardar-modern,
+.trello-workspace .btn-assign-now {
+  background: var(--pt-accent-solid);
+  box-shadow: none;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+
+.trello-workspace .btn-trello-create:hover:not(:disabled),
+.trello-workspace .btn-go-board:hover:not(:disabled),
+.trello-workspace .btn-guardar-modern:hover:not(:disabled),
+.trello-workspace .btn-assign-now:hover:not(:disabled) {
+  background: var(--pt-accent-solid-hover);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+  transform: none;
+}
+
+/* Acción repetida en cada tarjeta (p. ej. "Aceptar Postulación"):
+   contorno en reposo, se ilumina solo al pasar el mouse */
+.trello-workspace .btn-claim-postulacion {
+  background: var(--pt-accent-soft);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.trello-workspace .btn-claim-postulacion:hover:not(:disabled),
+.trello-workspace .btn-claim-postulacion:focus-visible {
+  background: var(--pt-accent-solid-hover);
+  border-color: var(--pt-accent-solid-hover);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+  transform: none;
+}
+
+/* Botones de tabla / secundarios: neutros, en una sola línea */
+.trello-workspace .btn-table-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--pt-text);
+  border: 1px solid var(--pt-border-strong);
+  border-radius: 7px;
+  padding: 6px 11px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.trello-workspace .btn-table-view svg {
+  flex-shrink: 0;
+  color: var(--pt-accent);
+}
+
+.trello-workspace .btn-table-view:hover:not(:disabled),
+.trello-workspace .btn-table-view:focus-visible {
+  background: var(--pt-accent-soft);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #ffffff;
+}
+
+.trello-workspace .btn-table-view:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trello-workspace .btn-table-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+}
+
+.trello-workspace .btn-table-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+.trello-workspace .table-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Botones de la barra superior (Guía / Salir): en reposo, neutros */
+.trello-workspace .btn-trello-logout,
+.trello-workspace .btn-trello-refresh {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Pestañas y filtros tipo "pill": activo sólido pero sin glow */
+.trello-workspace .area-filter-pill.active-all,
+.trello-workspace .date-pill-btn.active,
+.trello-workspace .metrics-subtab-btn.active,
+.trello-workspace .nav-tab-btn.active {
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------
+   3. ETIQUETAS DE ÁREA / ROL: tono apagado
+   El color de fondo llega inline desde JS; la sombra interior
+   lo oscurece (queda como tinte) sin perder la diferencia
+   entre áreas.
+   --------------------------------------------------------- */
+.trello-workspace .trello-label-pill {
+  box-shadow: inset 0 0 0 999px rgba(10, 22, 40, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* ---------------------------------------------------------
+   4. TARJETAS: menos brillo en bordes y sombras
+   --------------------------------------------------------- */
+.trello-workspace .kpi-card,
+.trello-workspace .chart-card,
+.trello-workspace .recent-candidates-card,
+.trello-workspace .calendar-main-card,
+.trello-workspace .calendar-side-card,
+.trello-workspace .inbox-card,
+.trello-workspace .psi-scorecard,
+.trello-workspace .team-controls-bar {
+  background: var(--pt-bg-card);
+  border-color: var(--pt-border);
+  box-shadow: 0 6px 18px rgba(3, 10, 22, 0.22);
+}
+
+.trello-workspace .kpi-card:hover,
+.trello-workspace .inbox-card:hover,
+.trello-workspace .psi-scorecard:hover {
+  border-color: rgba(56, 189, 248, 0.26);
+  box-shadow: 0 8px 22px rgba(3, 10, 22, 0.3);
+  transform: none;
+}
+
+.trello-workspace .trello-card:hover {
+  box-shadow: 0 6px 16px rgba(3, 10, 22, 0.3);
+}
+
+.trello-workspace .sidebar-nav-item.active {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.22);
+}
+
+/* ---------------------------------------------------------
+   5. TABLAS (.ats-table): jerarquía y separación clara
+   --------------------------------------------------------- */
+.trello-workspace .table-responsive {
+  border: 1px solid var(--pt-border);
+  border-radius: 12px;
+  overflow-x: auto;
+  background: rgba(8, 18, 33, 0.35);
+}
+
+.trello-workspace .ats-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.trello-workspace .ats-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(20, 37, 61, 0.96);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pt-border-strong);
+  white-space: nowrap;
+}
+
+.trello-workspace .ats-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--pt-border);
+  color: var(--pt-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.trello-workspace .ats-table tbody tr:nth-child(even) {
+  background: var(--pt-row-alt);
+}
+
+.trello-workspace .ats-table tbody tr:hover {
+  background: var(--pt-row-hover);
+}
+
+.trello-workspace .ats-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Separador vertical suave entre columnas para ubicar datos */
+.trello-workspace .ats-table th + th,
+.trello-workspace .ats-table td + td {
+  border-left: 1px solid rgba(148, 163, 184, 0.06);
+}
+
+.trello-workspace .candidate-strong {
+  font-weight: 600;
+}
+
+.trello-workspace .candidate-sub {
+  color: var(--pt-muted);
+  font-size: 11.5px;
+}
+
+.trello-workspace .mini-avatar {
+  background: rgba(56, 189, 248, 0.16);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-weight: 600;
+}
+
+.trello-workspace .stage-badge {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------
+   6. CARPETA DEL POSTULANTE: selector de archivo y checkbox
+   --------------------------------------------------------- */
+.trello-workspace .carpeta-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.trello-workspace .carpeta-file-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 6px;
+  border: 1px dashed var(--pt-border-strong);
+  border-radius: 9px;
+  background: rgba(8, 18, 33, 0.45);
+  min-width: 0;
+}
+
+.trello-workspace .carpeta-file-picker.has-error {
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.trello-workspace .carpeta-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--pt-border-strong);
+  background: rgba(30, 41, 59, 0.8);
+  color: var(--pt-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.trello-workspace .carpeta-file-btn svg {
+  color: var(--pt-accent);
+}
+
+.trello-workspace .carpeta-file-btn:hover,
+.trello-workspace .carpeta-file-input:focus-visible + .carpeta-file-picker .carpeta-file-btn {
+  background: var(--pt-accent-soft);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.trello-workspace .carpeta-file-name {
+  font-size: 12.5px;
+  color: var(--pt-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.trello-workspace .carpeta-file-name.is-chosen {
+  color: var(--pt-text-strong);
+}
+
+.trello-workspace .carpeta-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.trello-workspace input[type='checkbox'] {
+  accent-color: #0284c7;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------
+   7. ZONA DE CV (arrastrar y soltar)
+   --------------------------------------------------------- */
+.trello-workspace .modern-cv-dropzone.is-dragging {
+  border-color: var(--pt-accent);
+  border-style: solid;
+  background: rgba(56, 189, 248, 0.1);
+}
+
+/* ---------------------------------------------------------
+   8. AGENDA: navegador de mes alineado con los botones
+   --------------------------------------------------------- */
+.trello-workspace .calendar-nav-header {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ---------------------------------------------------------
+   9. CAJAS DE ESTADO (SLA, dictámenes): fondo neutro y el
+   color solo en el número y una franja superior
+   --------------------------------------------------------- */
+.trello-workspace .eval-stat-box.apto,
+.trello-workspace .eval-stat-box.obs,
+.trello-workspace .eval-stat-box.no-apto {
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--pt-border);
+  border-top-width: 3px;
+}
+
+.trello-workspace .eval-stat-box.apto { border-top-color: rgba(52, 211, 153, 0.7); }
+.trello-workspace .eval-stat-box.obs { border-top-color: rgba(251, 191, 36, 0.7); }
+.trello-workspace .eval-stat-box.no-apto { border-top-color: rgba(248, 113, 113, 0.7); }
+
+.trello-workspace .eval-stat-box .eval-num {
+  font-weight: 700;
+}
+
+.trello-workspace .eval-stat-box .eval-title {
+  color: var(--pt-muted);
+  font-weight: 500;
+}

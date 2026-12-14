@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SolicitudService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.service</a> &gt; <span class="el_source">SolicitudService.java</span></div><h1>SolicitudService.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.service;
+
+import com.duoc.aquachile.dto.CandidatoRequestDTO;
+import com.duoc.aquachile.dto.EntrevistaRequestDTO;
+import com.duoc.aquachile.dto.SolicitudEstadoUpdateDTO;
+import com.duoc.aquachile.dto.SolicitudRequestDTO;
+import com.duoc.aquachile.exception.ConflictException;
+import com.duoc.aquachile.exception.ResourceNotFoundException;
+import com.duoc.aquachile.model.Candidato;
+import com.duoc.aquachile.model.EstadoSolicitud;
+import com.duoc.aquachile.model.SolicitudEvaluacion;
+import com.duoc.aquachile.model.Usuario;
+import com.duoc.aquachile.repository.SolicitudRepository;
+import com.duoc.aquachile.repository.UsuarioRepository;
+import com.duoc.aquachile.service.integration.AiService;
+import com.duoc.aquachile.service.integration.EmailService;
+import jakarta.validation.Valid;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+
+@Service
+public class SolicitudService {
+
+    private final SolicitudRepository solicitudRepository;
+    private final CandidatoService candidatoService;
+    private final UsuarioRepository usuarioRepository;
+    private final AiService aiService;
+    private final EmailService emailService;
+
+<span class="fc" id="L36">    public SolicitudService(</span>
+            SolicitudRepository solicitudRepository,
+            CandidatoService candidatoService,
+            UsuarioRepository usuarioRepository,
+            AiService aiService,
+            EmailService emailService) {
+<span class="fc" id="L42">        this.solicitudRepository = solicitudRepository;</span>
+<span class="fc" id="L43">        this.candidatoService = candidatoService;</span>
+<span class="fc" id="L44">        this.usuarioRepository = usuarioRepository;</span>
+<span class="fc" id="L45">        this.aiService = aiService;</span>
+<span class="fc" id="L46">        this.emailService = emailService;</span>
+<span class="fc" id="L47">    }</span>
+
+    @Transactional
+    public SolicitudEvaluacion agendarEntrevista(Long id, EntrevistaRequestDTO dto) {
+<span class="fc" id="L51">        SolicitudEvaluacion solicitud = obtenerPorId(id);</span>
+
+        // Detectar si ya existía una entrevista previa (reprogramación)
+<span class="pc bpc" id="L54" title="1 of 2 branches missed.">        boolean esReprogramacion = solicitud.getFechaEntrevista() != null;</span>
+
+<span class="fc" id="L56">        solicitud.setFechaEntrevista(dto.getFechaHora());</span>
+<span class="fc" id="L57">        solicitud.setDuracionEntrevistaMinutos(</span>
+<span class="pc bpc" id="L58" title="2 of 4 branches missed.">                dto.getDuracionMinutos() != null &amp;&amp; dto.getDuracionMinutos() &gt; 0 ? dto.getDuracionMinutos() : 45</span>
+        );
+<span class="fc" id="L60">        solicitud.setModalidadEntrevista(</span>
+<span class="pc bpc" id="L61" title="2 of 4 branches missed.">                dto.getModalidad() != null &amp;&amp; !dto.getModalidad().isBlank() ? dto.getModalidad().trim() : &quot;Online (Google Meet)&quot;</span>
+        );
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        solicitud.setNotasEntrevista(dto.getNotas() != null ? dto.getNotas().trim() : null);</span>
+
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">        if (dto.getResponsableId() != null) {</span>
+<span class="nc" id="L66">            Usuario responsable = usuarioRepository.findById(dto.getResponsableId())</span>
+<span class="nc" id="L67">                    .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Usuario responsable no encontrado con ID: &quot; + dto.getResponsableId()));</span>
+<span class="nc" id="L68">            solicitud.setResponsable(responsable);</span>
+        }
+
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        if (Boolean.TRUE.equals(dto.getMoverAEnProceso())) {</span>
+<span class="fc" id="L72">            solicitud.setEstado(EstadoSolicitud.EN_PROCESO);</span>
+        }
+
+<span class="fc" id="L75">        solicitud = solicitudRepository.save(solicitud);</span>
+
+        // Enviar correo de invitación / reprogramación con .ics adjunto en segundo plano
+<span class="pc bpc" id="L78" title="1 of 2 branches missed.">        if (solicitud.getCandidato() != null</span>
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">                &amp;&amp; solicitud.getCandidato().getCorreo() != null</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">                &amp;&amp; !solicitud.getCandidato().getCorreo().isBlank()) {</span>
+<span class="fc" id="L81">            String correo = solicitud.getCandidato().getCorreo();</span>
+<span class="fc" id="L82">            String nombre = solicitud.getCandidato().getNombre();</span>
+<span class="fc" id="L83">            String cargo = solicitud.getCargo();</span>
+<span class="fc" id="L84">            String familia = solicitud.getFamiliaCargo();</span>
+<span class="fc" id="L85">            Long solicitudId = solicitud.getId();</span>
+<span class="fc" id="L86">            LocalDateTime fechaHora = solicitud.getFechaEntrevista();</span>
+<span class="fc" id="L87">            Integer duracion = solicitud.getDuracionEntrevistaMinutos();</span>
+<span class="fc" id="L88">            String modalidad = solicitud.getModalidadEntrevista();</span>
+<span class="fc" id="L89">            String notas = solicitud.getNotasEntrevista();</span>
+<span class="pc bpc" id="L90" title="1 of 2 branches missed.">            String nombrePsicologo = solicitud.getResponsable() != null ? solicitud.getResponsable().getNombre() : null;</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            String correoPsicologo = solicitud.getResponsable() != null ? solicitud.getResponsable().getCorreo() : null;</span>
+
+<span class="fc" id="L93">            CompletableFuture.runAsync(() -&gt;</span>
+<span class="fc" id="L94">                    emailService.enviarInvitacionEntrevista(</span>
+<span class="fc" id="L95">                            correo, nombre, cargo, familia, solicitudId,</span>
+<span class="fc" id="L96">                            fechaHora, duracion, modalidad, notas,</span>
+<span class="fc" id="L97">                            esReprogramacion, nombrePsicologo, correoPsicologo</span>
+<span class="fc" id="L98">                    )</span>
+            );
+        }
+
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">        boolean sinAnalisisValido = solicitud.getRecomendacionIa() == null</span>
+<span class="nc bnc" id="L103" title="All 2 branches missed.">                || solicitud.getRecomendacionIa().startsWith(&quot;Error&quot;)</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">                || solicitud.getRecomendacionIa().contains(&quot;No se recibió respuesta válida&quot;);</span>
+
+<span class="pc bpc" id="L106" title="2 of 4 branches missed.">        if (solicitud.getEstado() == EstadoSolicitud.EN_PROCESO &amp;&amp; sinAnalisisValido) {</span>
+<span class="fc" id="L107">            dispararAnalisisSiCorresponde(solicitud);</span>
+        }
+
+<span class="fc" id="L110">        return solicitud;</span>
+    }
+
+    @Transactional
+    public SolicitudEvaluacion crearSolicitud(@Valid CandidatoRequestDTO dto) {
+<span class="fc" id="L115">        Candidato candidato = candidatoService.crearCandidato(dto, dto.getUrlCv());</span>
+<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        String cargoLimpio = dto.getCargoPostulacion() != null ? dto.getCargoPostulacion().trim() : &quot;&quot;;</span>
+
+<span class="fc bfc" id="L118" title="All 2 branches covered.">        if (solicitudRepository.existsByCandidatoIdAndCargoIgnoreCase(candidato.getId(), cargoLimpio)) {</span>
+<span class="fc" id="L119">            throw new ConflictException(&quot;Ya tienes una postulación registrada para el cargo de &quot; + cargoLimpio + &quot;.&quot;);</span>
+        }
+
+<span class="fc" id="L122">        SolicitudEvaluacion solicitud = new SolicitudEvaluacion();</span>
+<span class="fc" id="L123">        solicitud.setCandidato(candidato);</span>
+<span class="fc" id="L124">        solicitud.setCargo(cargoLimpio);</span>
+<span class="fc" id="L125">        solicitud.setFamiliaCargo(dto.getFamiliaCargo());</span>
+<span class="fc" id="L126">        solicitud.setObservaciones(&quot;Postulación ingresada automáticamente desde el portal público&quot;);</span>
+<span class="fc" id="L127">        solicitud.setEstado(EstadoSolicitud.NUEVA_POSTULACION);</span>
+
+<span class="fc" id="L129">        SolicitudEvaluacion guardada = solicitudRepository.save(solicitud);</span>
+
+        // Enviar correo de confirmación de postulación en segundo plano
+<span class="pc bpc" id="L132" title="2 of 4 branches missed.">        if (candidato.getCorreo() != null &amp;&amp; !candidato.getCorreo().isBlank()) {</span>
+<span class="fc" id="L133">            String correo = candidato.getCorreo();</span>
+<span class="fc" id="L134">            String nombre = candidato.getNombre();</span>
+<span class="fc" id="L135">            Long solicitudId = guardada.getId();</span>
+
+<span class="fc" id="L137">            CompletableFuture.runAsync(() -&gt;</span>
+<span class="fc" id="L138">                    emailService.enviarConfirmacionPostulacion(correo, nombre, cargoLimpio, solicitudId)</span>
+            );
+        }
+
+<span class="fc" id="L142">        return guardada;</span>
+    }
+
+    @Transactional
+    public SolicitudEvaluacion crearSolicitud(@Valid SolicitudRequestDTO dto) {
+<span class="fc" id="L147">        Candidato candidato = candidatoService.obtenerPorId(dto.getCandidatoId());</span>
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">        String cargoLimpio = dto.getCargo() != null ? dto.getCargo().trim() : &quot;&quot;;</span>
+
+<span class="pc bpc" id="L150" title="1 of 2 branches missed.">        if (solicitudRepository.existsByCandidatoIdAndCargoIgnoreCase(candidato.getId(), cargoLimpio)) {</span>
+<span class="nc" id="L151">            throw new ConflictException(&quot;El candidato ya tiene una postulación registrada para el cargo de &quot; + cargoLimpio + &quot;.&quot;);</span>
+        }
+
+<span class="fc" id="L154">        SolicitudEvaluacion solicitud = new SolicitudEvaluacion();</span>
+<span class="fc" id="L155">        solicitud.setCandidato(candidato);</span>
+<span class="fc" id="L156">        solicitud.setCargo(cargoLimpio);</span>
+<span class="fc" id="L157">        solicitud.setFamiliaCargo(dto.getFamiliaCargo());</span>
+<span class="fc" id="L158">        solicitud.setObservaciones(dto.getObservaciones());</span>
+<span class="fc" id="L159">        solicitud.setEstado(EstadoSolicitud.PENDIENTE);</span>
+
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        if (dto.getResponsableId() != null) {</span>
+<span class="fc" id="L162">            Usuario responsable = usuarioRepository.findById(dto.getResponsableId())</span>
+<span class="pc" id="L163">                    .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Usuario responsable no encontrado con ID: &quot; + dto.getResponsableId()));</span>
+<span class="fc" id="L164">            solicitud.setResponsable(responsable);</span>
+        }
+
+<span class="fc" id="L167">        return solicitudRepository.save(solicitud);</span>
+    }
+
+    public List&lt;SolicitudEvaluacion&gt; obtenerTodas() {
+<span class="nc" id="L171">        return solicitudRepository.findAll();</span>
+    }
+
+    public SolicitudEvaluacion obtenerPorId(Long id) {
+<span class="fc" id="L175">        return solicitudRepository.findById(id)</span>
+<span class="fc" id="L176">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Solicitud no encontrada con ID: &quot; + id));</span>
+    }
+
+    public SolicitudEvaluacion actualizarEstado(Long id, SolicitudEstadoUpdateDTO dto) {
+<span class="fc" id="L180">        SolicitudEvaluacion solicitud = obtenerPorId(id);</span>
+<span class="fc" id="L181">        solicitud.setEstado(dto.getEstado());</span>
+
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">        if (dto.getResponsableId() != null) {</span>
+<span class="nc" id="L184">            Usuario responsable = usuarioRepository.findById(dto.getResponsableId())</span>
+<span class="nc" id="L185">                    .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Usuario responsable no encontrado con ID: &quot; + dto.getResponsableId()));</span>
+<span class="nc" id="L186">            solicitud.setResponsable(responsable);</span>
+        }
+
+<span class="fc" id="L189">        solicitud = solicitudRepository.save(solicitud);</span>
+
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">        boolean sinAnalisisValido = solicitud.getRecomendacionIa() == null</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">                || solicitud.getRecomendacionIa().startsWith(&quot;Error&quot;)</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">                || solicitud.getRecomendacionIa().contains(&quot;No se recibió respuesta válida&quot;);</span>
+
+<span class="pc bpc" id="L195" title="3 of 4 branches missed.">        if ((dto.getEstado() == EstadoSolicitud.PENDIENTE || dto.getEstado() == EstadoSolicitud.EN_PROCESO)</span>
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">                &amp;&amp; sinAnalisisValido) {</span>
+<span class="fc" id="L197">            dispararAnalisisSiCorresponde(solicitud);</span>
+        }
+
+<span class="fc" id="L200">        return solicitud;</span>
+    }
+
+    public SolicitudEvaluacion reintentarAnalisisIa(Long id) {
+<span class="nc" id="L204">        SolicitudEvaluacion solicitud = obtenerPorId(id);</span>
+<span class="nc" id="L205">        solicitud.setRecomendacionIa(null);</span>
+<span class="nc" id="L206">        solicitud = solicitudRepository.save(solicitud);</span>
+<span class="nc" id="L207">        dispararAnalisisSiCorresponde(solicitud);</span>
+<span class="nc" id="L208">        return solicitud;</span>
+    }
+
+    private void dispararAnalisisSiCorresponde(SolicitudEvaluacion solicitud) {
+<span class="pc bpc" id="L212" title="2 of 6 branches missed.">        if (solicitud.getCandidato() != null &amp;&amp; solicitud.getCandidato().getUrlCv() != null &amp;&amp; !solicitud.getCandidato().getUrlCv().isBlank()) {</span>
+<span class="fc" id="L213">            Long solicitudId = solicitud.getId();</span>
+<span class="fc" id="L214">            String urlCv = solicitud.getCandidato().getUrlCv();</span>
+<span class="fc" id="L215">            String cargo = solicitud.getCargo();</span>
+<span class="fc" id="L216">            CompletableFuture.runAsync(() -&gt; procesarEvaluacionEnSegundoPlano(solicitudId, urlCv, cargo));</span>
+<span class="fc" id="L217">        } else {</span>
+<span class="fc" id="L218">            solicitud.setRecomendacionIa(&quot;El candidato no adjuntó un archivo CV para analizar.&quot;);</span>
+<span class="fc" id="L219">            solicitudRepository.save(solicitud);</span>
+        }
+<span class="fc" id="L221">    }</span>
+
+    @Async
+    public void procesarEvaluacionEnSegundoPlano(Long solicitudId, String urlCv, String cargo) {
+        try {
+<span class="fc" id="L226">            String recomendacion = aiService.evaluarCvConIA(urlCv, cargo);</span>
+<span class="pc bpc" id="L227" title="1 of 4 branches missed.">            if (recomendacion == null || recomendacion.isBlank()) {</span>
+<span class="fc" id="L228">                recomendacion = &quot;Error al procesar el CV con IA: No se recibió respuesta válida.&quot;;</span>
+            }
+<span class="fc" id="L230">            SolicitudEvaluacion solicitud = obtenerPorId(solicitudId);</span>
+<span class="fc" id="L231">            solicitud.setRecomendacionIa(recomendacion);</span>
+<span class="fc" id="L232">            solicitudRepository.save(solicitud);</span>
+<span class="pc" id="L233">        } catch (Exception e) {</span>
+<span class="nc" id="L234">            System.err.println(&quot;Error procesando IA en segundo plano para la solicitud &quot; + solicitudId + &quot;: &quot; + e.getMessage());</span>
+            try {
+<span class="nc" id="L236">                SolicitudEvaluacion solicitud = obtenerPorId(solicitudId);</span>
+<span class="nc" id="L237">                solicitud.setRecomendacionIa(&quot;Error al procesar el CV con IA: &quot; + e.getMessage());</span>
+<span class="nc" id="L238">                solicitudRepository.save(solicitud);</span>
+<span class="nc" id="L239">            } catch (Exception ex) {</span>
+<span class="nc" id="L240">                System.err.println(&quot;No se pudo guardar el estado de error de IA para la solicitud &quot; + solicitudId + &quot;: &quot; + ex.getMessage());</span>
+            }
+        }
+<span class="fc" id="L243">    }</span>
+
+    public SolicitudEvaluacion crearSolicitudAutomatica(Long candidatoId, String cargo, String familiaCargo) {
+<span class="nc" id="L246">        Candidato candidato = candidatoService.obtenerPorId(candidatoId);</span>
+
+<span class="nc" id="L248">        SolicitudEvaluacion solicitud = new SolicitudEvaluacion();</span>
+<span class="nc" id="L249">        solicitud.setCandidato(candidato);</span>
+<span class="nc" id="L250">        solicitud.setCargo(cargo);</span>
+<span class="nc" id="L251">        solicitud.setFamiliaCargo(familiaCargo);</span>
+<span class="nc" id="L252">        solicitud.setObservaciones(&quot;Postulación generada automáticamente desde portal público&quot;);</span>
+<span class="nc" id="L253">        solicitud.setEstado(EstadoSolicitud.NUEVA_POSTULACION);</span>
+
+<span class="nc" id="L255">        return solicitudRepository.save(solicitud);</span>
+    }
+
+    public void eliminarSolicitud(Long id) {
+<span class="nc" id="L259">        SolicitudEvaluacion solicitud = obtenerPorId(id);</span>
+<span class="nc" id="L260">        solicitudRepository.delete(solicitud);</span>
+<span class="nc" id="L261">    }</span>
+
+    public SolicitudEvaluacion consultarSolicitudPublica(String identificador, String correo) {
+<span class="fc" id="L264">        String idLimpio = identificador.trim();</span>
+<span class="fc" id="L265">        String correoLimpio = correo.trim();</span>
+
+<span class="fc" id="L267">        return solicitudRepository</span>
+<span class="fc" id="L268">                .findFirstByCandidatoRutIgnoreCaseAndCandidatoCorreoIgnoreCaseOrderByFechaSolicitudDesc(idLimpio, correoLimpio)</span>
+<span class="pc" id="L269">                .or(() -&gt; solicitudRepository</span>
+<span class="nc" id="L270">                        .findFirstByCandidatoNombreIgnoreCaseAndCandidatoCorreoIgnoreCaseOrderByFechaSolicitudDesc(idLimpio, correoLimpio))</span>
+<span class="pc" id="L271">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;No se encontraron postulaciones asociadas a los datos ingresados&quot;));</span>
+    }
+
+    public String consultarEstadoPublico(String identificador, String correo) {
+<span class="fc" id="L275">        SolicitudEvaluacion solicitud = solicitudRepository</span>
+<span class="fc" id="L276">                .findFirstByCandidatoNombreIgnoreCaseAndCandidatoCorreoIgnoreCaseOrderByFechaSolicitudDesc(identificador, correo)</span>
+<span class="pc" id="L277">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;No se encontraron postulaciones asociadas a los datos ingresados&quot;));</span>
+
+<span class="fc" id="L279">        return solicitud.getEstado().name();</span>
+    }
+
+    public List&lt;SolicitudEvaluacion&gt; buscarSolicitudesPublicas(String correo, String nombre) {
+<span class="pc bpc" id="L283" title="1 of 4 branches missed.">        if (correo != null &amp;&amp; !correo.isBlank()) {</span>
+<span class="fc" id="L284">            return solicitudRepository.findByCandidatoCorreoIgnoreCaseOrderByFechaSolicitudDesc(correo.trim());</span>
+        }
+<span class="pc bpc" id="L286" title="3 of 4 branches missed.">        if (nombre != null &amp;&amp; !nombre.isBlank()) {</span>
+<span class="nc" id="L287">            return solicitudRepository.findByCandidatoNombreContainingIgnoreCaseOrderByFechaSolicitudDesc(nombre.trim());</span>
+        }
+<span class="fc" id="L289">        return List.of();</span>
+    }
+    @Transactional
+    public SolicitudEvaluacion desasignarSolicitud(Long id, String correoUsuario, boolean esAdmin) {
+<span class="fc" id="L293">        SolicitudEvaluacion solicitud = obtenerPorId(id);</span>
+
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">        if (!esAdmin) {</span>
+<span class="pc bpc" id="L296" title="1 of 2 branches missed.">            if (solicitud.getResponsable() == null</span>
+<span class="pc bpc" id="L297" title="1 of 2 branches missed.">                    || correoUsuario == null</span>
+<span class="fc bfc" id="L298" title="All 2 branches covered.">                    || !solicitud.getResponsable().getCorreo().equalsIgnoreCase(correoUsuario.trim())) {</span>
+<span class="fc" id="L299">                throw new ResponseStatusException(</span>
+<span class="fc" id="L300">                        HttpStatus.FORBIDDEN,</span>
+<span class="fc" id="L301">                        &quot;Solo puedes devolver a la bandeja postulaciones asignadas a ti.&quot;</span>
+                );
+            }
+        }
+
+<span class="fc" id="L306">        solicitud.setResponsable(null);</span>
+<span class="fc" id="L307">        solicitud.setEstado(EstadoSolicitud.NUEVA_POSTULACION);</span>
+<span class="fc" id="L308">        solicitud.setFechaEntrevista(null);</span>
+<span class="fc" id="L309">        solicitud.setDuracionEntrevistaMinutos(null);</span>
+<span class="fc" id="L310">        solicitud.setModalidadEntrevista(null);</span>
+<span class="fc" id="L311">        solicitud.setNotasEntrevista(null);</span>
+
+<span class="fc" id="L313">        return solicitudRepository.save(solicitud);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

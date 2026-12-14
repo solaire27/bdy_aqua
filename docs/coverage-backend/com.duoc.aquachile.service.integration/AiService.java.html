@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AiService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.service.integration</a> &gt; <span class="el_source">AiService.java</span></div><h1>AiService.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.service.integration;
+
+import com.duoc.aquachile.dto.PromptCargoDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.PostConstruct;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestTemplate;
+
+import java.io.InputStream;
+import java.text.Normalizer;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class AiService {
+
+    private static final String OPENROUTER_API_URL = &quot;https://openrouter.ai/api/v1/chat/completions&quot;;
+<span class="fc" id="L28">    private static final List&lt;String&gt; MODELOS_OPENROUTER = List.of(</span>
+<span class="fc" id="L29">            &quot;nvidia/nemotron-3.5-lightning:free&quot;,</span>
+<span class="fc" id="L30">            &quot;nvidia/nemotron-3.5-super-vl:free&quot;,</span>
+<span class="fc" id="L31">            &quot;openrouter/free&quot;</span>
+<span class="fc" id="L32">    );</span>
+
+    @Value(&quot;${openrouter.api.key:}&quot;)
+    private String openRouterApiKey;
+
+    @Value(&quot;${supabase.project.url}&quot;)
+    private String supabaseUrl;
+
+    @Value(&quot;${supabase.service.role.key}&quot;)
+    private String serviceRoleKey;
+
+    private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
+<span class="fc" id="L45">    private final Map&lt;String, PromptCargoDTO&gt; promptsPorCargo = new HashMap&lt;&gt;();</span>
+
+<span class="fc" id="L47">    public AiService(ObjectMapper objectMapper) {</span>
+<span class="fc" id="L48">        this.objectMapper = objectMapper;</span>
+<span class="fc" id="L49">        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();</span>
+<span class="fc" id="L50">        factory.setConnectTimeout(10000); // 10 segundos</span>
+<span class="fc" id="L51">        factory.setReadTimeout(60000);    // 60 segundos</span>
+<span class="fc" id="L52">        this.restTemplate = new RestTemplate(factory);</span>
+<span class="fc" id="L53">    }</span>
+
+    @PostConstruct
+    public void cargarPromptsDesdeJson() {
+        try {
+<span class="fc" id="L58">            ClassPathResource resource = new ClassPathResource(&quot;prompts_cv.json&quot;);</span>
+<span class="fc" id="L59">            try (InputStream is = resource.getInputStream()) {</span>
+<span class="fc" id="L60">                PromptCargoDTO[] lista = objectMapper.readValue(is, PromptCargoDTO[].class);</span>
+<span class="fc bfc" id="L61" title="All 2 branches covered.">                for (PromptCargoDTO item : lista) {</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                    if (item.getCargo() != null) {</span>
+<span class="fc" id="L63">                        promptsPorCargo.put(normalizarClave(item.getCargo()), item);</span>
+                    }
+                }
+<span class="fc" id="L66">                System.out.println(&quot;Catálogo de prompts cargado correctamente: &quot; + promptsPorCargo.size() + &quot; cargos.&quot;);</span>
+            }
+<span class="nc" id="L68">        } catch (Exception e) {</span>
+<span class="nc" id="L69">            System.err.println(&quot;Advertencia: No se pudo cargar prompts_cv.json, se usará prompt genérico: &quot; + e.getMessage());</span>
+        }
+<span class="fc" id="L71">    }</span>
+
+    private String normalizarClave(String texto) {
+<span class="pc bpc" id="L74" title="1 of 2 branches missed.">        if (texto == null) return &quot;&quot;;</span>
+<span class="fc" id="L75">        return Normalizer.normalize(texto.trim().toLowerCase(), Normalizer.Form.NFD)</span>
+<span class="fc" id="L76">                .replaceAll(&quot;\\p{InCombiningDiacriticalMarks}+&quot;, &quot;&quot;);</span>
+    }
+
+    private String construirPrompt(String cargoPostulado, String textoCv) {
+<span class="fc" id="L80">        PromptCargoDTO config = promptsPorCargo.get(normalizarClave(cargoPostulado));</span>
+
+<span class="fc" id="L82">        String formatoSalida = &quot;&quot;&quot;</span>
+                Sigue estrictamente este formato en español (sin markdown, sin asteriscos y sin corchetes):
+
+                Puntaje orientativo: X/10
+
+                Fortalezas:
+                - Punto breve 1
+                - Punto breve 2
+
+                Brechas:
+                - Punto breve 1
+                - Punto breve 2
+
+                Preguntas sugeridas:
+                                1) Pregunta 1
+                                2) Pregunta 2
+                                3) Pregunta 3
+
+                Nota: Apoyo orientativo sujeto a revisión humana obligatoria.
+                &quot;&quot;&quot;;
+
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        if (config == null) {</span>
+<span class="fc" id="L104">            return &quot;Eres un psicólogo laboral experto en reclutamiento para AquaChile. &quot; +</span>
+<span class="fc" id="L105">                    &quot;Evalúa el siguiente CV para el cargo de '&quot; + cargoPostulado + &quot;'.\n\n&quot; +</span>
+<span class="fc" id="L106">                    formatoSalida + &quot;\nCV:\n&quot; + textoCv;</span>
+        }
+
+<span class="nc" id="L109">        StringBuilder sb = new StringBuilder();</span>
+<span class="nc" id="L110">        sb.append(&quot;Eres un psicólogo laboral experto en reclutamiento para AquaChile.\n&quot;);</span>
+<span class="nc" id="L111">        sb.append(config.getPromptBase()).append(&quot;\n\n&quot;);</span>
+
+<span class="nc bnc" id="L113" title="All 2 branches missed.">        if (config.getRequisitos() != null) {</span>
+<span class="nc" id="L114">            sb.append(&quot;Requisitos mínimos: &quot;);</span>
+<span class="nc bnc" id="L115" title="All 2 branches missed.">            if (config.getRequisitos().getAniosExperienciaMinimos() != null) {</span>
+<span class="nc" id="L116">                sb.append(config.getRequisitos().getAniosExperienciaMinimos()).append(&quot; años de experiencia. &quot;);</span>
+            }
+<span class="nc bnc" id="L118" title="All 4 branches missed.">            if (config.getRequisitos().getHabilidades() != null &amp;&amp; !config.getRequisitos().getHabilidades().isEmpty()) {</span>
+<span class="nc" id="L119">                sb.append(&quot;Habilidades: &quot;).append(String.join(&quot;, &quot;, config.getRequisitos().getHabilidades())).append(&quot;.\n&quot;);</span>
+            }
+        }
+
+<span class="nc bnc" id="L123" title="All 4 branches missed.">        if (config.getPalabrasClave() != null &amp;&amp; !config.getPalabrasClave().isEmpty()) {</span>
+<span class="nc" id="L124">            sb.append(&quot;Palabras clave a valorar: &quot;).append(String.join(&quot;, &quot;, config.getPalabrasClave())).append(&quot;.\n&quot;);</span>
+        }
+
+<span class="nc bnc" id="L127" title="All 4 branches missed.">        if (config.getPuntosNegativos() != null &amp;&amp; !config.getPuntosNegativos().isEmpty()) {</span>
+<span class="nc" id="L128">            sb.append(&quot;Alertas o brechas a considerar: &quot;).append(String.join(&quot;, &quot;, config.getPuntosNegativos())).append(&quot;.\n&quot;);</span>
+        }
+
+<span class="nc" id="L131">        sb.append(&quot;\n&quot;).append(formatoSalida);</span>
+<span class="nc" id="L132">        sb.append(&quot;\nCV del candidato:\n&quot;).append(textoCv);</span>
+<span class="nc" id="L133">        return sb.toString();</span>
+    }
+    @Retryable(
+            value = {HttpStatusCodeException.class},
+            maxAttempts = 3,
+            backoff = @Backoff(delay = 3000, multiplier = 2.0)
+    )
+    @SuppressWarnings({&quot;rawtypes&quot;, &quot;unchecked&quot;})
+    public String evaluarCvConIA(String nombreArchivoSupabase, String cargoPostulado) {
+<span class="pc bpc" id="L142" title="1 of 4 branches missed.">        if (openRouterApiKey == null || openRouterApiKey.isBlank()) {</span>
+<span class="fc" id="L143">            return &quot;Error: OPENROUTER_API_KEY no configurada en el servidor.&quot;;</span>
+        }
+
+<span class="fc" id="L146">        long inicioGeneral = System.currentTimeMillis();</span>
+
+        // 1. Descargar el PDF desde Supabase hacia la memoria
+<span class="fc" id="L149">        long inicioDescarga = System.currentTimeMillis();</span>
+<span class="fc" id="L150">        String endpoint = supabaseUrl + &quot;/storage/v1/object/cv_candidatos/&quot; + nombreArchivoSupabase;</span>
+<span class="fc" id="L151">        HttpHeaders headersDescarga = new HttpHeaders();</span>
+<span class="fc" id="L152">        headersDescarga.setBearerAuth(serviceRoleKey);</span>
+<span class="fc" id="L153">        HttpEntity&lt;Void&gt; requestDescarga = new HttpEntity&lt;&gt;(headersDescarga);</span>
+
+<span class="fc" id="L155">        ResponseEntity&lt;byte[]&gt; responseDescarga = restTemplate.exchange(</span>
+<span class="fc" id="L156">                endpoint, HttpMethod.GET, requestDescarga, byte[].class);</span>
+
+<span class="fc" id="L158">        System.out.println(&quot;Descarga Supabase tomó: &quot; + (System.currentTimeMillis() - inicioDescarga) + &quot;ms&quot;);</span>
+
+<span class="pc bpc" id="L160" title="1 of 4 branches missed.">        if (!responseDescarga.getStatusCode().is2xxSuccessful() || responseDescarga.getBody() == null) {</span>
+<span class="fc" id="L161">            return &quot;Error: No se pudo descargar el CV de Supabase para analizarlo.&quot;;</span>
+        }
+
+        // 2. Extraer y limpiar el texto usando PDFBox
+        String textoCv;
+        try {
+<span class="fc" id="L167">            long inicioPdf = System.currentTimeMillis();</span>
+<span class="fc" id="L168">            try (PDDocument document = PDDocument.load(responseDescarga.getBody())) {</span>
+<span class="fc" id="L169">                PDFTextStripper stripper = new PDFTextStripper();</span>
+<span class="fc" id="L170">                textoCv = stripper.getText(document);</span>
+            }
+<span class="fc" id="L172">            textoCv = textoCv.replaceAll(&quot;\\s+&quot;, &quot; &quot;).trim();</span>
+<span class="pc bpc" id="L173" title="1 of 2 branches missed.">            if (textoCv.length() &gt; 4000) {</span>
+<span class="nc" id="L174">                textoCv = textoCv.substring(0, 4000);</span>
+            }
+<span class="fc" id="L176">            System.out.println(&quot;Extraer y limpiar texto PDF tomó: &quot; + (System.currentTimeMillis() - inicioPdf) + &quot;ms&quot;);</span>
+<span class="fc" id="L177">        } catch (Exception e) {</span>
+<span class="fc" id="L178">            return &quot;Error al leer el archivo PDF del CV: &quot; + e.getMessage();</span>
+        }
+
+        // 3. Construir el Prompt estructurado desde prompts_cv.json
+<span class="fc" id="L182">        String prompt = construirPrompt(cargoPostulado, textoCv);</span>
+
+        // 4. Armar JSON para OpenRouter (formato OpenAI compatible + lista de fallback)
+<span class="fc" id="L185">        Map&lt;String, Object&gt; mensajeUsuario = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L186">        mensajeUsuario.put(&quot;role&quot;, &quot;user&quot;);</span>
+<span class="fc" id="L187">        mensajeUsuario.put(&quot;content&quot;, prompt);</span>
+
+<span class="fc" id="L189">        Map&lt;String, Object&gt; requestBody = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L190">        requestBody.put(&quot;models&quot;, MODELOS_OPENROUTER);</span>
+<span class="fc" id="L191">        requestBody.put(&quot;messages&quot;, List.of(mensajeUsuario));</span>
+<span class="fc" id="L192">        requestBody.put(&quot;max_tokens&quot;, 4000);</span>
+<span class="fc" id="L193">        requestBody.put(&quot;temperature&quot;, 0.2);</span>
+<span class="fc" id="L194">        requestBody.put(&quot;reasoning&quot;, Map.of(&quot;enabled&quot;, false));</span>
+
+<span class="fc" id="L196">        HttpHeaders headersOpenRouter = new HttpHeaders();</span>
+<span class="fc" id="L197">        headersOpenRouter.setContentType(MediaType.APPLICATION_JSON);</span>
+<span class="fc" id="L198">        headersOpenRouter.setBearerAuth(openRouterApiKey.trim());</span>
+<span class="fc" id="L199">        headersOpenRouter.set(&quot;HTTP-Referer&quot;, &quot;https://aquachile-portal.cl&quot;);</span>
+<span class="fc" id="L200">        headersOpenRouter.set(&quot;X-Title&quot;, &quot;AquaChile Portal Seleccion&quot;);</span>
+
+<span class="fc" id="L202">        HttpEntity&lt;Map&lt;String, Object&gt;&gt; requestOpenRouter = new HttpEntity&lt;&gt;(requestBody, headersOpenRouter);</span>
+
+        // 5. Llamar a OpenRouter (si lanza HttpStatusCodeException, @Retryable reintenta automáticamente)
+<span class="fc" id="L205">        long inicioIa = System.currentTimeMillis();</span>
+<span class="fc" id="L206">        ResponseEntity&lt;Map&gt; responseEntity = restTemplate.postForEntity(OPENROUTER_API_URL, requestOpenRouter, Map.class);</span>
+<span class="fc" id="L207">        Map response = responseEntity.getBody();</span>
+<span class="fc" id="L208">        System.out.println(&quot;Consulta a OpenRouter tomó: &quot; + (System.currentTimeMillis() - inicioIa) + &quot;ms&quot;);</span>
+<span class="fc" id="L209">        System.out.println(&quot;Tiempo total del proceso completo: &quot; + (System.currentTimeMillis() - inicioGeneral) + &quot;ms&quot;);</span>
+
+        // 6. Extraer el texto de la respuesta y depurar si falla
+<span class="fc" id="L212">        System.out.println(&quot;Respuesta cruda de OpenRouter: &quot; + response);</span>
+
+<span class="pc bpc" id="L214" title="1 of 4 branches missed.">        if (response != null &amp;&amp; response.containsKey(&quot;choices&quot;)) {</span>
+<span class="fc" id="L215">            List choices = (List) response.get(&quot;choices&quot;);</span>
+<span class="pc bpc" id="L216" title="2 of 4 branches missed.">            if (choices != null &amp;&amp; !choices.isEmpty()) {</span>
+<span class="fc" id="L217">                Map firstChoice = (Map) choices.get(0);</span>
+<span class="fc" id="L218">                Map message = (Map) firstChoice.get(&quot;message&quot;);</span>
+<span class="pc bpc" id="L219" title="2 of 4 branches missed.">                if (message != null &amp;&amp; message.get(&quot;content&quot;) != null) {</span>
+<span class="pc bpc" id="L220" title="1 of 2 branches missed.">                    String modeloUsado = response.get(&quot;model&quot;) != null ? response.get(&quot;model&quot;).toString() : &quot;desconocido&quot;;</span>
+<span class="fc" id="L221">                    System.out.println(&quot;Modelo OpenRouter utilizado: &quot; + modeloUsado);</span>
+<span class="fc" id="L222">                    return message.get(&quot;content&quot;).toString().trim();</span>
+                }
+            }
+        }
+
+<span class="fc" id="L227">        return &quot;No se recibió respuesta válida del modelo de IA. Respuesta de API: &quot; + response;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.exception;
+
+import com.duoc.aquachile.dto.ErrorResponseDTO;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.LocalDateTime;
+import java.util.stream.Collectors;
+
+@RestControllerAdvice
+<span class="fc" id="L16">public class GlobalExceptionHandler {</span>
+
+    // 1. Maneja cuando no se encuentra un Candidato, Solicitud, etc. (404)
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity&lt;ErrorResponseDTO&gt; handleResourceNotFoundException(
+            ResourceNotFoundException ex,
+            HttpServletRequest request) {
+
+<span class="fc" id="L24">        ErrorResponseDTO errorResponse = new ErrorResponseDTO(</span>
+<span class="fc" id="L25">                LocalDateTime.now(),</span>
+<span class="fc" id="L26">                HttpStatus.NOT_FOUND.value(),</span>
+<span class="fc" id="L27">                HttpStatus.NOT_FOUND.getReasonPhrase(),</span>
+<span class="fc" id="L28">                ex.getMessage(),</span>
+<span class="fc" id="L29">                request.getRequestURI()</span>
+        );
+
+<span class="fc" id="L32">        return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.NOT_FOUND);</span>
+    }
+
+    // 2. Maneja conflictos de negocio (correo duplicado en otro RUT, doble postulación, etc.) (409)
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity&lt;ErrorResponseDTO&gt; handleConflictException(
+            ConflictException ex,
+            HttpServletRequest request) {
+
+<span class="fc" id="L41">        ErrorResponseDTO errorResponse = new ErrorResponseDTO(</span>
+<span class="fc" id="L42">                LocalDateTime.now(),</span>
+<span class="fc" id="L43">                HttpStatus.CONFLICT.value(),</span>
+<span class="fc" id="L44">                HttpStatus.CONFLICT.getReasonPhrase(),</span>
+<span class="fc" id="L45">                ex.getMessage(),</span>
+<span class="fc" id="L46">                request.getRequestURI()</span>
+        );
+
+<span class="fc" id="L49">        return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.CONFLICT);</span>
+    }
+
+    // 3. Respaldo para errores de restricción única en BD (409)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity&lt;ErrorResponseDTO&gt; handleDataIntegrityViolation(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request) {
+
+<span class="fc" id="L58">        ErrorResponseDTO errorResponse = new ErrorResponseDTO(</span>
+<span class="fc" id="L59">                LocalDateTime.now(),</span>
+<span class="fc" id="L60">                HttpStatus.CONFLICT.value(),</span>
+<span class="fc" id="L61">                HttpStatus.CONFLICT.getReasonPhrase(),</span>
+<span class="fc" id="L62">                &quot;Ya existe un registro con los mismos datos únicos (RUT o correo electrónico).&quot;,</span>
+<span class="fc" id="L63">                request.getRequestURI()</span>
+        );
+
+<span class="fc" id="L66">        return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.CONFLICT);</span>
+    }
+
+    // 4. Maneja los errores de los @NotBlank, @NotNull, @Email en tus DTOs (400)
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ErrorResponseDTO&gt; handleValidationExceptions(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
+
+<span class="fc" id="L75">        String mensajesError = ex.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L76">                .map(error -&gt; error.getField() + &quot;: &quot; + error.getDefaultMessage())</span>
+<span class="fc" id="L77">                .collect(Collectors.joining(&quot;, &quot;));</span>
+
+<span class="fc" id="L79">        ErrorResponseDTO errorResponse = new ErrorResponseDTO(</span>
+<span class="fc" id="L80">                LocalDateTime.now(),</span>
+<span class="fc" id="L81">                HttpStatus.BAD_REQUEST.value(),</span>
+<span class="fc" id="L82">                HttpStatus.BAD_REQUEST.getReasonPhrase(),</span>
+<span class="fc" id="L83">                mensajesError,</span>
+<span class="fc" id="L84">                request.getRequestURI()</span>
+        );
+
+<span class="fc" id="L87">        return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.BAD_REQUEST);</span>
+    }
+
+    // 5. Atrapa todo para errores generales (500)
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ErrorResponseDTO&gt; handleGlobalException(
+            Exception ex,
+            HttpServletRequest request) {
+
+<span class="fc" id="L96">        ex.printStackTrace();</span>
+
+<span class="fc" id="L98">        ErrorResponseDTO errorResponse = new ErrorResponseDTO(</span>
+<span class="fc" id="L99">                LocalDateTime.now(),</span>
+<span class="fc" id="L100">                HttpStatus.INTERNAL_SERVER_ERROR.value(),</span>
+<span class="fc" id="L101">                HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase(),</span>
+<span class="fc" id="L102">                &quot;Ocurrió un error inesperado en el servidor&quot;,</span>
+<span class="fc" id="L103">                request.getRequestURI()</span>
+        );
+
+<span class="fc" id="L106">        return new ResponseEntity&lt;&gt;(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

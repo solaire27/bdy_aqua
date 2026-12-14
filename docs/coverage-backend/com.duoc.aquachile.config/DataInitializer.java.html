@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.config</a> &gt; <span class="el_source">DataInitializer.java</span></div><h1>DataInitializer.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.config;
+
+import com.duoc.aquachile.model.Oferta;
+import com.duoc.aquachile.model.RolUsuario;
+import com.duoc.aquachile.model.Usuario;
+import com.duoc.aquachile.repository.OfertaRepository;
+import com.duoc.aquachile.repository.UsuarioRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.List;
+
+@Configuration
+<span class="nc" id="L16">public class DataInitializer {</span>
+
+    @Bean
+    public CommandLineRunner cargarDatos(
+            UsuarioRepository usuarioRepository,
+            OfertaRepository ofertaRepository,
+            PasswordEncoder passwordEncoder) {
+<span class="nc" id="L23">        return args -&gt; {</span>
+            // 1. Crear usuario administrador inicial si no existen usuarios
+<span class="nc bnc" id="L25" title="All 2 branches missed.">            if (usuarioRepository.count() == 0) {</span>
+<span class="nc" id="L26">                Usuario admin = new Usuario();</span>
+<span class="nc" id="L27">                admin.setNombre(&quot;Admin General&quot;);</span>
+<span class="nc" id="L28">                admin.setCorreo(&quot;admin@aquachile.cl&quot;);</span>
+<span class="nc" id="L29">                admin.setPassword(passwordEncoder.encode(&quot;admin123&quot;));</span>
+<span class="nc" id="L30">                admin.setRol(RolUsuario.ADMIN);</span>
+
+<span class="nc" id="L32">                usuarioRepository.save(admin);</span>
+<span class="nc" id="L33">                System.out.println(&quot;Usuario administrador creado automáticamente: admin@aquachile.cl / admin123&quot;);</span>
+            }
+
+            // 2. Precargar las 15 ofertas base (solo las que no existan aún por título)
+<span class="nc" id="L37">            List&lt;Oferta&gt; ofertasBase = List.of(</span>
+                    // ==================== OPERATIVO ====================
+<span class="nc" id="L39">                    crearOfertaBase(</span>
+                            &quot;Operario de Planta&quot;, &quot;Operativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 10,
+                            &quot;Integrar líneas de proceso en planta de alimentos marinos asegurando estándares de inocuidad y seguridad.&quot;,
+                            &quot;Ejecutar labores en línea de producción, empaque, clasificación y cumplimiento de normas BPM y HACCP.&quot;,
+                            &quot;Enseñanza media completa. Disponibilidad para turnos rotativos. Deseable experiencia en plantas de alimentos.&quot;,
+                            &quot;Buses de acercamiento, casino en planta, seguro complementario de salud y bono de producción.&quot;,
+                            &quot;$620.000 - $720.000 líquido&quot;
+                    ),
+<span class="nc" id="L47">                    crearOfertaBase(</span>
+                            &quot;Asistente de Producción&quot;, &quot;Operativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 4,
+                            &quot;Apoyar la coordinación operativa de líneas de proceso, control de registros diarios y trazabilidad.&quot;,
+                            &quot;Registrar rendimientos en planillas, verificar cumplimiento de parámetros de calidad y reportar desvíos.&quot;,
+                            &quot;1 año de experiencia en entornos productivos o acuícolas. Manejo básico-intermedio de Excel.&quot;,
+                            &quot;Buses de acercamiento, casino, seguro complementario y bono por cumplimiento de metas.&quot;,
+                            &quot;$750.000 - $880.000 líquido&quot;
+                    ),
+<span class="nc" id="L55">                    crearOfertaBase(</span>
+                            &quot;Técnico de Mantenimiento&quot;, &quot;Operativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 3,
+                            &quot;Ejecutar planes de mantención preventiva y correctiva de maquinaria industrial y sistemas de refrigeración.&quot;,
+                            &quot;Diagnosticar fallas electromecánicas, operar equipos PLC y asegurar la continuidad operacional bajo normas de seguridad.&quot;,
+                            &quot;Título Técnico en Electromecánica, Mantenimiento Industrial o afín. Mínimo 2 años de experiencia.&quot;,
+                            &quot;Seguro complementario de salud, bonos de turno, capacitación técnica continua y casino.&quot;,
+                            &quot;$1.050.000 - $1.250.000 líquido&quot;
+                    ),
+<span class="nc" id="L63">                    crearOfertaBase(</span>
+                            &quot;Operario de Grúa&quot;, &quot;Operativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 3,
+                            &quot;Operar grúa horquilla y apilador eléctrico en bodegas y cámaras frigoríficas de despacho.&quot;,
+                            &quot;Trasladar pallets, controlar inventarios de entrada/salida y realizar chequeos preventivos de la maquinaria.&quot;,
+                            &quot;Licencia de conducir Clase D vigente (excluyente). Al menos 1 año de experiencia en bodega o frigorífico.&quot;,
+                            &quot;Buses de acercamiento, ropa térmica certificada, casino y seguro complementario.&quot;,
+                            &quot;$780.000 - $900.000 líquido&quot;
+                    ),
+
+                    // ==================== ADMINISTRATIVO ====================
+<span class="nc" id="L73">                    crearOfertaBase(</span>
+                            &quot;Asistente Administrativo&quot;, &quot;Administrativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Híbrida&quot;, 2,
+                            &quot;Brindar soporte administrativo, documental y de facturación a las áreas operativas y comerciales.&quot;,
+                            &quot;Gestionar órdenes de compra, archivo documental, atención a proveedores y actualización de registros en ERP.&quot;,
+                            &quot;Técnico en Administración o afín. 1 año de experiencia. Manejo de Excel intermedio y deseable SAP.&quot;,
+                            &quot;Modalidad híbrida, seguro complementario de salud, aguinaldos y tarjeta de alimentación.&quot;,
+                            &quot;$800.000 - $950.000 líquido&quot;
+                    ),
+<span class="nc" id="L81">                    crearOfertaBase(</span>
+                            &quot;Analista Contable&quot;, &quot;Administrativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Híbrida&quot;, 2,
+                            &quot;Ejecutar análisis de cuentas, conciliaciones bancarias y cierres contables bajo normativa IFRS.&quot;,
+                            &quot;Preparar declaraciones tributarias ante el SII, apoyar auditorías externas y gestionar registros en ERP.&quot;,
+                            &quot;Título de Contador Auditor o afín. Mínimo 2 años de experiencia en contabilidad y manejo de SAP o Softland.&quot;,
+                            &quot;Modalidad híbrida, seguro complementario, bono anual por desempeño y convenios de salud.&quot;,
+                            &quot;$1.150.000 - $1.400.000 líquido&quot;
+                    ),
+<span class="nc" id="L89">                    crearOfertaBase(</span>
+                            &quot;Recepcionista&quot;, &quot;Administrativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 1,
+                            &quot;Atender a visitas, proveedores y colaboradores, coordinando central telefónica y control de acceso.&quot;,
+                            &quot;Recibir correspondencia, coordinar salas de reuniones, derivar llamadas y mantener registro de ingresos.&quot;,
+                            &quot;Al menos 1 año de experiencia en recepción corporativa o atención a público. Manejo de Office.&quot;,
+                            &quot;Seguro complementario de salud, bono de locomoción, casino y aguinaldos.&quot;,
+                            &quot;$650.000 - $750.000 líquido&quot;
+                    ),
+<span class="nc" id="L97">                    crearOfertaBase(</span>
+                            &quot;Ejecutivo de RRHH&quot;, &quot;Administrativo&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Híbrida&quot;, 2,
+                            &quot;Gestionar el ciclo laboral de colaboradores: contratos, asistencia, remuneraciones y trámites laborales.&quot;,
+                            &quot;Administrar plataforma Buk, emitir anexos y finiquitos, atender consultas internas y asegurar cumplimiento legal.&quot;,
+                            &quot;Ingeniero o Técnico en RRHH. 2 años de experiencia en legislación laboral chilena y software de remuneraciones.&quot;,
+                            &quot;Modalidad híbrida, seguro complementario de salud, capacitaciones y bonos corporativos.&quot;,
+                            &quot;$1.100.000 - $1.350.000 líquido&quot;
+                    ),
+
+                    // ==================== JEFATURA ====================
+<span class="nc" id="L107">                    crearOfertaBase(</span>
+                            &quot;Jefe de Turno&quot;, &quot;Jefatura&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 2,
+                            &quot;Liderar equipos operativos en planta asegurando el cumplimiento de metas diarias de producción y seguridad.&quot;,
+                            &quot;Supervisar dotación en turno, gestionar KPIs productivos, resolver contingencias y velar por la inocuidad.&quot;,
+                            &quot;Ingeniero en Alimentos, Industrial o afín. Mínimo 3 años liderando equipos en plantas productivas.&quot;,
+                            &quot;Seguro complementario familiar, bono por cumplimiento de KPIs, casino y desarrollo de carrera.&quot;,
+                            &quot;$1.600.000 - $1.950.000 líquido&quot;
+                    ),
+<span class="nc" id="L115">                    crearOfertaBase(</span>
+                            &quot;Jefe de Planta&quot;, &quot;Jefatura&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 1,
+                            &quot;Dirigir la operación integral de planta de proceso en industria acuícola con foco en eficiencia y calidad.&quot;,
+                            &quot;Gestionar presupuesto operacional, liderar jefaturas de turno, impulsar mejora continua y mantener certificaciones.&quot;,
+                            &quot;Ingeniero en Alimentos, Civil Industrial o afín. Mínimo 4 años de experiencia en plantas salmoneras o alimentarias.&quot;,
+                            &quot;Seguro complementario familiar, bono anual por resultados, asignación de vehículo y beneficios corporativos.&quot;,
+                            &quot;$2.600.000 - $3.200.000 líquido&quot;
+                    ),
+<span class="nc" id="L123">                    crearOfertaBase(</span>
+                            &quot;Supervisor de Área&quot;, &quot;Jefatura&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 2,
+                            &quot;Coordinar equipos operativos de área específica garantizando estándares de calidad e inocuidad.&quot;,
+                            &quot;Controlar indicadores diarios, capacitar a personal nuevo, reportar desvíos y apoyar auditorías de calidad.&quot;,
+                            &quot;Formación técnica o profesional afín. Mínimo 2 años supervisando personas en entornos productivos.&quot;,
+                            &quot;Buses de acercamiento, casino, seguro complementario y bono trimestral.&quot;,
+                            &quot;$1.250.000 - $1.500.000 líquido&quot;
+                    ),
+<span class="nc" id="L131">                    crearOfertaBase(</span>
+                            &quot;Jefe de Logística&quot;, &quot;Jefatura&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 1,
+                            &quot;Planificar y controlar la cadena de frío, almacenamiento y despachos nacionales y de exportación.&quot;,
+                            &quot;Administrar inventarios en WMS, coordinar transportistas y asegurar continuidad de cadena de frío.&quot;,
+                            &quot;Ingeniero en Logística o Industrial. Mínimo 3 años liderando logística, cadena de frío y exportaciones.&quot;,
+                            &quot;Seguro complementario familiar, bono de desempeño anual y beneficios corporativos.&quot;,
+                            &quot;$1.900.000 - $2.300.000 líquido&quot;
+                    ),
+
+                    // ==================== GERENCIA ====================
+<span class="nc" id="L141">                    crearOfertaBase(</span>
+                            &quot;Gerente de Operaciones&quot;, &quot;Gerencia&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Presencial&quot;, 1,
+                            &quot;Liderar la estrategia operacional multi-planta optimizando costos, EBITDA y sustentabilidad.&quot;,
+                            &quot;Dirigir gerencias y jefaturas de planta, gestionar P&amp;L, liderar proyectos Lean Manufacturing y transformación operacional.&quot;,
+                            &quot;Ingeniero Civil Industrial o afín. Mínimo 6 años en dirección de operaciones en acuicultura o manufactura.&quot;,
+                            &quot;Paquete ejecutivo con bono anual por EBITDA, seguro de salud premium y beneficios corporativos.&quot;,
+                            &quot;$4.500.000 - $5.500.000 líquido&quot;
+                    ),
+<span class="nc" id="L149">                    crearOfertaBase(</span>
+                            &quot;Gerente Comercial&quot;, &quot;Gerencia&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Híbrida&quot;, 1,
+                            &quot;Diseñar y ejecutar la estrategia comercial de expansión en mercados internacionales B2B.&quot;,
+                            &quot;Negociar con clientes globales, proteger márgenes de rentabilidad y liderar el equipo comercial de exportación.&quot;,
+                            &quot;Ingeniero Comercial o afín. Mínimo 6 años en exportación B2B e inglés avanzado (C1).&quot;,
+                            &quot;Modalidad híbrida, bono anual comercial, seguro de salud premium y viáticos internacionales.&quot;,
+                            &quot;$4.200.000 - $5.200.000 líquido&quot;
+                    ),
+<span class="nc" id="L157">                    crearOfertaBase(</span>
+                            &quot;Gerente de Finanzas&quot;, &quot;Gerencia&quot;, &quot;Puerto Montt, Los Lagos&quot;, &quot;Híbrida&quot;, 1,
+                            &quot;Dirigir la planificación financiera, control de gestión, tesorería y relación con entidades bancarias.&quot;,
+                            &quot;Administrar flujo de caja, presupuestos corporativos, gestión de riesgos financieros y reportabilidad IFRS.&quot;,
+                            &quot;Ingeniero Comercial o Contador Auditor (deseable MBA). Mínimo 6 años en finanzas corporativas.&quot;,
+                            &quot;Modalidad híbrida, bono ejecutivo anual, seguro de salud premium y beneficios corporativos.&quot;,
+                            &quot;$4.500.000 - $5.500.000 líquido&quot;
+                    )
+            );
+
+<span class="nc" id="L167">            int creadas = 0;</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">            for (Oferta oferta : ofertasBase) {</span>
+<span class="nc bnc" id="L169" title="All 2 branches missed.">                if (!ofertaRepository.existsByTituloCargoIgnoreCase(oferta.getTituloCargo())) {</span>
+<span class="nc" id="L170">                    ofertaRepository.save(oferta);</span>
+<span class="nc" id="L171">                    creadas++;</span>
+                }
+<span class="nc" id="L173">            }</span>
+
+<span class="nc bnc" id="L175" title="All 2 branches missed.">            if (creadas &gt; 0) {</span>
+<span class="nc" id="L176">                System.out.println(&quot;Ofertas base precargadas automáticamente: &quot; + creadas);</span>
+            }
+<span class="nc" id="L178">        };</span>
+    }
+
+    private Oferta crearOfertaBase(
+            String tituloCargo,
+            String familiaCargo,
+            String ubicacion,
+            String modalidad,
+            int cupos,
+            String descripcion,
+            String funcionesPrincipales,
+            String requisitos,
+            String beneficios,
+            String rangoSalarial) {
+<span class="nc" id="L192">        Oferta o = new Oferta();</span>
+<span class="nc" id="L193">        o.setTituloCargo(tituloCargo);</span>
+<span class="nc" id="L194">        o.setFamiliaCargo(familiaCargo);</span>
+<span class="nc" id="L195">        o.setUbicacion(ubicacion);</span>
+<span class="nc" id="L196">        o.setModalidad(modalidad);</span>
+<span class="nc" id="L197">        o.setCuposDisponibles(cupos);</span>
+<span class="nc" id="L198">        o.setDescripcion(descripcion);</span>
+<span class="nc" id="L199">        o.setFuncionesPrincipales(funcionesPrincipales);</span>
+<span class="nc" id="L200">        o.setRequisitos(requisitos);</span>
+<span class="nc" id="L201">        o.setBeneficios(beneficios);</span>
+<span class="nc" id="L202">        o.setRangoSalarial(rangoSalarial);</span>
+<span class="nc" id="L203">        o.setEstadoActivo(true);</span>
+<span class="nc" id="L204">        return o;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

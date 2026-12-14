@@ -1,0 +1,514 @@
+/* =========================================================
+   FECHA DE NACIMIENTO: CAMPO + CALENDARIO DESPLEGABLE
+   ========================================================= */
+.birth-picker {
+  position: relative;
+  width: 100%;
+}
+
+.birth-picker-trigger {
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.birth-picker-text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.birth-picker-trigger:not(.has-value) .birth-picker-text {
+  opacity: 0.55;
+  letter-spacing: 0.04em;
+}
+
+.birth-picker-icon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.birth-picker.has-value .birth-picker-trigger {
+  padding-right: 40px;
+}
+
+.birth-picker-clear {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.birth-picker-clear:hover,
+.birth-picker-clear:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+/* Tema claro (postulación pública) */
+.birth-picker.theme-light .birth-picker-trigger {
+  background: #fbf8f4;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  color: #0f172a;
+}
+
+.birth-picker.theme-light .birth-picker-icon { color: #3b6d91; }
+.birth-picker.theme-light .birth-picker-clear { color: #475569; }
+.birth-picker.theme-light .birth-picker-clear:hover { background: #e2e8f0; }
+
+.birth-picker.theme-light .birth-picker-trigger:hover,
+.birth-picker.theme-light .birth-picker-trigger.is-open,
+.birth-picker.theme-light .birth-picker-trigger:focus-visible {
+  background: #ffffff;
+  border-color: #f26522;
+  box-shadow: 0 0 0 3px rgba(242, 101, 34, 0.12);
+  outline: none;
+}
+
+/* Tema oscuro (portal privado) */
+.birth-picker.theme-dark .birth-picker-trigger {
+  height: 42px;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+}
+
+.birth-picker.theme-dark .birth-picker-icon { color: #7dd3fc; }
+.birth-picker.theme-dark .birth-picker-clear { color: #cbd5e1; }
+.birth-picker.theme-dark .birth-picker-clear:hover { background: rgba(148, 163, 184, 0.16); }
+
+.birth-picker.theme-dark .birth-picker-trigger:hover,
+.birth-picker.theme-dark .birth-picker-trigger.is-open,
+.birth-picker.theme-dark .birth-picker-trigger:focus-visible {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  outline: none;
+}
+
+.birth-picker.is-error .birth-picker-trigger {
+  border-color: #ef4444 !important;
+}
+
+.birth-popover {
+  width: 296px;
+}
+
+/* =========================================================
+   SELECTORES DE ENTREVISTA (CALENDARIO + BLOQUES HORARIOS)
+   ========================================================= */
+.custom-picker-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.custom-picker-trigger {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.custom-picker-trigger:hover,
+.custom-picker-trigger.is-open {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+}
+
+.picker-trigger-text {
+  text-transform: capitalize;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.picker-trigger-icon {
+  color: #38bdf8;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.custom-picker-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2100;
+  background: #162235;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 20px 45px rgba(2, 6, 23, 0.72);
+}
+
+.custom-picker-popover.is-floating {
+  z-index: 5000;
+}
+
+.date-popover {
+  width: 296px;
+}
+
+.time-popover {
+  width: 278px;
+  right: 0;
+  left: auto;
+}
+
+.picker-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.picker-quick-chips button {
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.75);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.picker-quick-chips button:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #ffffff;
+}
+
+.picker-quick-chips button.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+/* =========================================================
+   PANEL DE CALENDARIO (DÍAS / MESES / AÑOS)
+   Tema oscuro por defecto; .theme-light lo adapta a la web pública.
+   ========================================================= */
+.cal-panel {
+  --cal-text: #e2e8f0;
+  --cal-muted: #64748b;
+  --cal-hover: rgba(56, 189, 248, 0.14);
+  --cal-accent: #0284c7;
+  --cal-accent-text: #ffffff;
+  --cal-today: rgba(56, 189, 248, 0.55);
+  --cal-border: rgba(148, 163, 184, 0.18);
+  color: var(--cal-text);
+}
+
+.theme-light .cal-panel {
+  --cal-text: #0f172a;
+  --cal-muted: #94a3b8;
+  --cal-hover: #eef6fb;
+  --cal-accent: #0b3d5c;
+  --cal-accent-text: #ffffff;
+  --cal-today: #f26522;
+  --cal-border: #e2e8f0;
+}
+
+.custom-picker-popover.theme-light {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+
+.cal-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cal-panel-titles {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-panel-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cal-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.cal-panel-title-btn svg {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.cal-panel-title-btn:hover,
+.cal-panel-title-btn:focus-visible {
+  background: var(--cal-hover);
+  border-color: var(--cal-border);
+  outline: none;
+}
+
+.cal-panel-range {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 9px;
+}
+
+.cal-panel-nav {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--cal-border);
+  background: transparent;
+  color: var(--cal-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.cal-panel-nav:hover,
+.cal-panel-nav:focus-visible {
+  background: var(--cal-hover);
+  outline: none;
+}
+
+.cal-panel-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cal-muted);
+  margin-bottom: 6px;
+}
+
+.cal-panel-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-panel-day,
+.cal-panel-cell {
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cal-text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.cal-panel-day {
+  height: 34px;
+  font-size: 13px;
+}
+
+.cal-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.cal-panel-cell {
+  height: 44px;
+  font-size: 13.5px;
+}
+
+.cal-panel-day:hover:not(:disabled),
+.cal-panel-cell:hover:not(:disabled),
+.cal-panel-day:focus-visible,
+.cal-panel-cell:focus-visible {
+  background: var(--cal-hover);
+  outline: none;
+}
+
+.cal-panel-day.is-today,
+.cal-panel-cell.is-today {
+  border-color: var(--cal-today);
+}
+
+.cal-panel-day.is-selected,
+.cal-panel-cell.is-selected {
+  background: var(--cal-accent);
+  color: var(--cal-accent-text);
+  font-weight: 700;
+}
+
+.cal-panel-day:disabled,
+.cal-panel-cell:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.cal-panel-hint {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--cal-muted);
+  text-align: center;
+}
+
+/* =========================================================
+   NAVEGADOR MES / AÑO (AGENDA)
+   ========================================================= */
+.mes-anio-nav {
+  position: relative;
+  display: inline-flex;
+}
+
+.mes-anio-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.45);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.mes-anio-trigger svg {
+  color: #7dd3fc;
+}
+
+.mes-anio-trigger .mes-anio-caret {
+  color: #94a3b8;
+  font-size: 14px;
+  transition: transform 0.15s;
+}
+
+.mes-anio-trigger.is-open .mes-anio-caret {
+  transform: rotate(180deg);
+}
+
+.mes-anio-trigger:hover,
+.mes-anio-trigger.is-open,
+.mes-anio-trigger:focus-visible {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.08);
+  outline: none;
+}
+
+.mes-anio-popover {
+  width: 270px;
+}
+
+/* Bloques de Hora */
+.time-group-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #94a3b8;
+  margin-bottom: 7px;
+}
+
+.time-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.time-slot-pill {
+  padding: 7px 0;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.75);
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.time-slot-pill:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.time-slot-pill.is-selected {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.time-exact-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.time-exact-selects {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.time-exact-selects select {
+  background: #0f172a;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 6px;
+  color: #f8fafc;
+  padding: 4px 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}

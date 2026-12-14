@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SolicitudController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.controller</a> &gt; <span class="el_source">SolicitudController.java</span></div><h1>SolicitudController.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.controller;
+
+import com.duoc.aquachile.dto.EntrevistaRequestDTO;
+import com.duoc.aquachile.dto.SolicitudEstadoUpdateDTO;
+import com.duoc.aquachile.dto.SolicitudRequestDTO;
+import com.duoc.aquachile.dto.SolicitudResponseDTO;
+import com.duoc.aquachile.exception.ResourceNotFoundException;
+import com.duoc.aquachile.model.SolicitudEvaluacion;
+import com.duoc.aquachile.service.SolicitudService;
+import com.duoc.aquachile.service.integration.SupabaseStorageService;
+import jakarta.validation.Valid;
+import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping(&quot;/api/solicitudes&quot;)
+public class SolicitudController {
+
+    private final SolicitudService solicitudService;
+    private final SupabaseStorageService supabaseStorageService;
+
+<span class="fc" id="L32">    public SolicitudController(SolicitudService solicitudService, SupabaseStorageService supabaseStorageService) {</span>
+<span class="fc" id="L33">        this.solicitudService = solicitudService;</span>
+<span class="fc" id="L34">        this.supabaseStorageService = supabaseStorageService;</span>
+<span class="fc" id="L35">    }</span>
+
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminar(@PathVariable Long id) {
+<span class="fc" id="L40">        solicitudService.eliminarSolicitud(id);</span>
+<span class="fc" id="L41">        return ResponseEntity.noContent().build();</span>
+    }
+
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO', 'ANALISTA')&quot;)
+    @PostMapping
+    public ResponseEntity&lt;SolicitudResponseDTO&gt; crear(@Valid @RequestBody SolicitudRequestDTO dto) {
+<span class="fc" id="L47">        SolicitudEvaluacion creada = solicitudService.crearSolicitud(dto);</span>
+<span class="fc" id="L48">        return new ResponseEntity&lt;&gt;(mapearAResponse(creada), HttpStatus.CREATED);</span>
+    }
+
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO', 'ANALISTA')&quot;)
+    @GetMapping
+    public ResponseEntity&lt;List&lt;SolicitudResponseDTO&gt;&gt; listar(){
+<span class="fc" id="L54">        List&lt;SolicitudResponseDTO&gt; lista = solicitudService.obtenerTodas().stream()</span>
+<span class="fc" id="L55">                .map(this::mapearAResponse)</span>
+<span class="fc" id="L56">                .collect(Collectors.toList());</span>
+<span class="fc" id="L57">        return ResponseEntity.ok(lista);</span>
+    }
+
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO', 'ANALISTA')&quot;)
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;SolicitudResponseDTO&gt; obtener(@PathVariable Long id) {
+<span class="fc" id="L63">        return ResponseEntity.ok(mapearAResponse(solicitudService.obtenerPorId(id)));</span>
+    }
+
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO')&quot;)
+    @PatchMapping(&quot;/{id}/desasignar&quot;)
+    public ResponseEntity&lt;SolicitudResponseDTO&gt; desasignar(
+            @PathVariable Long id,
+            Authentication authentication) {
+<span class="pc bpc" id="L71" title="1 of 2 branches missed.">        String correoUsuario = authentication != null ? authentication.getName() : null;</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        boolean esAdmin = authentication != null &amp;&amp; authentication.getAuthorities().stream()</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">                .anyMatch(a -&gt; &quot;ROLE_ADMIN&quot;.equals(a.getAuthority()));</span>
+<span class="fc" id="L74">        return ResponseEntity.ok(mapearAResponse(solicitudService.desasignarSolicitud(id, correoUsuario, esAdmin)));</span>
+    }
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO')&quot;)
+    @PatchMapping(&quot;/{id}/estado&quot;)
+    public ResponseEntity&lt;SolicitudResponseDTO&gt; actualizarEstado(@PathVariable Long id, @Valid @RequestBody SolicitudEstadoUpdateDTO dto) {
+<span class="fc" id="L79">        return ResponseEntity.ok(mapearAResponse(solicitudService.actualizarEstado(id, dto)));</span>
+    }
+
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO')&quot;)
+    @PostMapping(&quot;/{id}/entrevista&quot;)
+    public ResponseEntity&lt;Object&gt; agendarEntrevista(
+            @PathVariable Long id,
+            @Valid @RequestBody EntrevistaRequestDTO dto) {
+
+<span class="fc" id="L88">        SolicitudEvaluacion actualizada = solicitudService.agendarEntrevista(id, dto);</span>
+<span class="fc" id="L89">        String googleCalendarUrl = construirUrlGoogleCalendar(actualizada);</span>
+
+<span class="fc" id="L91">        Map&lt;String, Object&gt; respuesta = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L92">        respuesta.put(&quot;mensaje&quot;, &quot;Entrevista agendada correctamente&quot;);</span>
+<span class="fc" id="L93">        respuesta.put(&quot;googleCalendarUrl&quot;, googleCalendarUrl);</span>
+<span class="fc" id="L94">        respuesta.put(&quot;solicitud&quot;, mapearAResponse(actualizada));</span>
+
+<span class="fc" id="L96">        return ResponseEntity.ok(respuesta);</span>
+    }
+
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO')&quot;)
+    @PostMapping(&quot;/{id}/reintentar-ia&quot;)
+    public ResponseEntity&lt;SolicitudResponseDTO&gt; reintentarIa(@PathVariable Long id) {
+<span class="fc" id="L102">        return ResponseEntity.ok(mapearAResponse(solicitudService.reintentarAnalisisIa(id)));</span>
+    }
+
+    @PreAuthorize(&quot;hasAnyRole('ADMIN', 'PSICOLOGO', 'ANALISTA')&quot;)
+    @GetMapping(&quot;/{id}/cv&quot;)
+    public ResponseEntity&lt;byte[]&gt; obtenerCv(@PathVariable Long id) {
+<span class="fc" id="L108">        SolicitudEvaluacion solicitud = solicitudService.obtenerPorId(id);</span>
+<span class="pc bpc" id="L109" title="1 of 2 branches missed.">        String urlCv = solicitud.getCandidato() != null ? solicitud.getCandidato().getUrlCv() : null;</span>
+
+<span class="pc bpc" id="L111" title="1 of 4 branches missed.">        if (urlCv == null || urlCv.isBlank()) {</span>
+<span class="fc" id="L112">            throw new ResourceNotFoundException(&quot;El candidato no tiene un CV adjunto.&quot;);</span>
+        }
+
+<span class="fc" id="L115">        byte[] pdfBytes = supabaseStorageService.descargarCv(urlCv);</span>
+
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        String soloNombreArchivo = urlCv.contains(&quot;/&quot;)</span>
+<span class="fc" id="L118">                ? urlCv.substring(urlCv.lastIndexOf(&quot;/&quot;) + 1)</span>
+<span class="nc" id="L119">                : urlCv;</span>
+
+<span class="fc" id="L121">        HttpHeaders headers = new HttpHeaders();</span>
+<span class="fc" id="L122">        headers.setContentType(MediaType.APPLICATION_PDF);</span>
+<span class="fc" id="L123">        headers.setContentDisposition(ContentDisposition.inline().filename(soloNombreArchivo).build());</span>
+
+<span class="fc" id="L125">        return new ResponseEntity&lt;&gt;(pdfBytes, headers, HttpStatus.OK);</span>
+    }
+
+    private String construirUrlGoogleCalendar(SolicitudEvaluacion sol) {
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        if (sol.getFechaEntrevista() == null) return &quot;&quot;;</span>
+<span class="fc" id="L130">        DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;yyyyMMdd'T'HHmmss&quot;);</span>
+<span class="fc" id="L131">        LocalDateTime inicio = sol.getFechaEntrevista();</span>
+<span class="pc bpc" id="L132" title="1 of 2 branches missed.">        int duracion = sol.getDuracionEntrevistaMinutos() != null ? sol.getDuracionEntrevistaMinutos() : 45;</span>
+<span class="fc" id="L133">        LocalDateTime fin = inicio.plusMinutes(duracion);</span>
+
+<span class="fc" id="L135">        String titulo = &quot;Entrevista Psicolaboral AquaChile — &quot; + sol.getCandidato().getNombre() + &quot; (&quot; + sol.getCargo() + &quot;)&quot;;</span>
+<span class="fc" id="L136">        String detalles = &quot;Candidato: &quot; + sol.getCandidato().getNombre()</span>
+<span class="fc" id="L137">                + &quot;\nCargo: &quot; + sol.getCargo() + &quot; (&quot; + sol.getFamiliaCargo() + &quot;)&quot;</span>
+<span class="fc" id="L138">                + &quot;\nSolicitud: #SOL-&quot; + sol.getId()</span>
+<span class="pc bpc" id="L139" title="2 of 4 branches missed.">                + (sol.getNotasEntrevista() != null &amp;&amp; !sol.getNotasEntrevista().isBlank()</span>
+<span class="pc" id="L140">                ? &quot;\nNotas: &quot; + sol.getNotasEntrevista() : &quot;&quot;);</span>
+<span class="pc bpc" id="L141" title="1 of 2 branches missed.">        String ubicacion = sol.getModalidadEntrevista() != null ? sol.getModalidadEntrevista() : &quot;Online&quot;;</span>
+
+<span class="fc" id="L143">        return &quot;https://calendar.google.com/calendar/render?action=TEMPLATE&quot;</span>
+<span class="fc" id="L144">                + &quot;&amp;text=&quot; + URLEncoder.encode(titulo, StandardCharsets.UTF_8)</span>
+<span class="fc" id="L145">                + &quot;&amp;dates=&quot; + inicio.format(fmt) + &quot;/&quot; + fin.format(fmt)</span>
+                + &quot;&amp;ctz=America/Santiago&quot;
+<span class="fc" id="L147">                + &quot;&amp;details=&quot; + URLEncoder.encode(detalles, StandardCharsets.UTF_8)</span>
+<span class="fc" id="L148">                + &quot;&amp;location=&quot; + URLEncoder.encode(ubicacion, StandardCharsets.UTF_8);</span>
+    }
+
+    private SolicitudResponseDTO mapearAResponse(SolicitudEvaluacion entidad) {
+<span class="fc" id="L152">        SolicitudResponseDTO dto = new SolicitudResponseDTO();</span>
+<span class="fc" id="L153">        dto.setId(entidad.getId());</span>
+<span class="fc" id="L154">        dto.setCandidatoId(entidad.getCandidato().getId());</span>
+<span class="fc" id="L155">        dto.setNombreCandidato(entidad.getCandidato().getNombre());</span>
+<span class="fc" id="L156">        dto.setUrlCv(entidad.getCandidato().getUrlCv());</span>
+<span class="pc bpc" id="L157" title="1 of 2 branches missed.">        if (entidad.getResponsable() != null) {</span>
+<span class="fc" id="L158">            dto.setResponsableId(entidad.getResponsable().getId());</span>
+<span class="fc" id="L159">            dto.setNombreResponsable(entidad.getResponsable().getNombre());</span>
+        }
+<span class="fc" id="L161">        dto.setCargo(entidad.getCargo());</span>
+<span class="fc" id="L162">        dto.setFamiliaCargo(entidad.getFamiliaCargo());</span>
+<span class="fc" id="L163">        dto.setFechaSolicitud(entidad.getFechaSolicitud());</span>
+<span class="fc" id="L164">        dto.setEstado(entidad.getEstado());</span>
+<span class="fc" id="L165">        dto.setObservaciones(entidad.getObservaciones());</span>
+
+<span class="pc bpc" id="L167" title="1 of 2 branches missed.">        if (entidad.getEvaluacion() != null) {</span>
+<span class="fc" id="L168">            dto.setResultadoEvaluacion(entidad.getEvaluacion().getResultadoGeneral());</span>
+<span class="fc" id="L169">            dto.setObservacionEvaluacion(entidad.getEvaluacion().getObservaciones());</span>
+        }
+
+<span class="fc" id="L172">        dto.setRecomendacionIa(entidad.getRecomendacionIa());</span>
+<span class="fc" id="L173">        dto.setFechaEntrevista(entidad.getFechaEntrevista());</span>
+<span class="fc" id="L174">        dto.setDuracionEntrevistaMinutos(entidad.getDuracionEntrevistaMinutos());</span>
+<span class="fc" id="L175">        dto.setModalidadEntrevista(entidad.getModalidadEntrevista());</span>
+<span class="fc" id="L176">        dto.setNotasEntrevista(entidad.getNotasEntrevista());</span>
+
+<span class="fc" id="L178">        return dto;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,33 @@
+# Default ignored files
+/shelf/
+/.idea/workspace.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Ignored default folder with query files
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+.idea/
+*.iml
+Backend/target/
+# =========================
+# Seguridad y Credenciales
+# =========================
+.env.docker
+*.env
+*.env.*
+!.env.example
+# =========================
+# Frontend (React/Vite)
+# =========================
+Frontend/node_modules/
+Frontend/dist/
+Frontend/build/
+Frontend/coverage/
+npm-debug.log*
+*.pdf
+
+.vscode/
+
+**/.idea/

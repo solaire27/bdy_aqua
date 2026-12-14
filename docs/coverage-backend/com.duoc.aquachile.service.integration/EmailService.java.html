@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmailService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.service.integration</a> &gt; <span class="el_source">EmailService.java</span></div><h1>EmailService.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.service.integration;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestTemplate;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@Service
+public class EmailService {
+
+    private static final String RESEND_API_URL = &quot;https://api.resend.com/emails&quot;;
+<span class="fc" id="L27">    private static final ZoneId ZONA_CHILE = ZoneId.of(&quot;America/Santiago&quot;);</span>
+
+    @Value(&quot;${resend.api.key:}&quot;)
+    private String resendApiKey;
+
+    @Value(&quot;${resend.from.email:AquaChile Selección &lt;onboarding@resend.dev&gt;}&quot;)
+    private String fromEmail;
+
+    private final RestTemplate restTemplate;
+
+<span class="fc" id="L37">    public EmailService() {</span>
+<span class="fc" id="L38">        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();</span>
+<span class="fc" id="L39">        factory.setConnectTimeout(10000);</span>
+<span class="fc" id="L40">        factory.setReadTimeout(30000);</span>
+<span class="fc" id="L41">        this.restTemplate = new RestTemplate(factory);</span>
+<span class="fc" id="L42">    }</span>
+
+    public void enviarConfirmacionPostulacion(
+            String correoDestino,
+            String nombreCandidato,
+            String cargo,
+            Long solicitudId) {
+
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (!validarConfiguracionYDestino(correoDestino)) {</span>
+<span class="fc" id="L51">            return;</span>
+        }
+
+<span class="fc" id="L54">        String asunto = &quot;Confirmación de postulación — &quot; + cargo + &quot; (#SOL-&quot; + solicitudId + &quot;)&quot;;</span>
+<span class="fc" id="L55">        String html = &quot;&lt;div style='font-family: Segoe UI, Arial, sans-serif; color: #0f172a; max-width: 600px; margin: 0 auto;'&gt;&quot;</span>
+                + &quot;&lt;div style='background: #0284c7; color: #ffffff; padding: 20px 24px; border-radius: 10px 10px 0 0;'&gt;&quot;
+                + &quot;&lt;h2 style='margin: 0;'&gt;AquaChile — Reclutamiento y Selección&lt;/h2&gt;&quot;
+                + &quot;&lt;/div&gt;&quot;
+                + &quot;&lt;div style='border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 10px 10px;'&gt;&quot;
+<span class="fc" id="L60">                + &quot;&lt;p&gt;Hola &lt;strong&gt;&quot; + escaparHtml(nombreCandidato) + &quot;&lt;/strong&gt;,&lt;/p&gt;&quot;</span>
+<span class="fc" id="L61">                + &quot;&lt;p&gt;Hemos recibido correctamente tu postulación para el cargo de &lt;strong&gt;&quot; + escaparHtml(cargo) + &quot;&lt;/strong&gt;.&lt;/p&gt;&quot;</span>
+                + &quot;&lt;div style='background: #f8fafc; border-left: 4px solid #0284c7; padding: 12px 16px; margin: 18px 0;'&gt;&quot;
+<span class="fc" id="L63">                + &quot;&lt;strong&gt;Código de seguimiento:&lt;/strong&gt; #SOL-&quot; + solicitudId + &quot;&lt;br/&gt;&quot;</span>
+                + &quot;&lt;strong&gt;Estado inicial:&lt;/strong&gt; Nueva Postulación&quot;
+                + &quot;&lt;/div&gt;&quot;
+                + &quot;&lt;p&gt;Nuestro equipo revisará tus antecedentes y te notificaremos los siguientes pasos. &quot;
+                + &quot;También puedes consultar el avance de tu proceso en cualquier momento desde nuestro portal público.&lt;/p&gt;&quot;
+                + &quot;&lt;p style='color: #64748b; font-size: 12px; margin-top: 24px;'&gt;Mensaje automático del Portal de Selección AquaChile.&lt;/p&gt;&quot;
+                + &quot;&lt;/div&gt;&lt;/div&gt;&quot;;
+
+<span class="fc" id="L71">        enviarCorreoResend(correoDestino, asunto, html, null);</span>
+<span class="fc" id="L72">    }</span>
+
+    public void enviarInvitacionEntrevista(
+            String correoDestino,
+            String nombreCandidato,
+            String cargo,
+            String familiaCargo,
+            Long solicitudId,
+            LocalDateTime fechaHora,
+            Integer duracionMinutos,
+            String modalidad,
+            String notas,
+            boolean esReprogramacion,
+            String nombrePsicologo,
+            String correoPsicologo) {
+
+<span class="pc bpc" id="L88" title="2 of 4 branches missed.">        if (!validarConfiguracionYDestino(correoDestino) || fechaHora == null) {</span>
+<span class="nc" id="L89">            return;</span>
+        }
+
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">        int duracion = (duracionMinutos != null &amp;&amp; duracionMinutos &gt; 0) ? duracionMinutos : 45;</span>
+<span class="pc bpc" id="L93" title="1 of 4 branches missed.">        String modalidadFinal = (modalidad != null &amp;&amp; !modalidad.isBlank()) ? modalidad : &quot;Online (Google Meet)&quot;;</span>
+<span class="pc bpc" id="L94" title="1 of 4 branches missed.">        String familiaFinal = (familiaCargo != null &amp;&amp; !familiaCargo.isBlank()) ? familiaCargo : &quot;General&quot;;</span>
+
+<span class="fc" id="L96">        DateTimeFormatter fmtFecha = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);</span>
+<span class="fc" id="L97">        DateTimeFormatter fmtHora = DateTimeFormatter.ofPattern(&quot;HH:mm&quot;);</span>
+
+<span class="fc" id="L99">        String googleCalendarUrl = construirUrlGoogleCalendar(</span>
+<span class="fc" id="L100">                nombreCandidato, cargo, familiaFinal, solicitudId, fechaHora, duracion, modalidadFinal, notas</span>
+        );
+
+<span class="fc" id="L103">        String contenidoIcs = generarContenidoIcs(</span>
+<span class="fc" id="L104">                nombreCandidato, cargo, solicitudId, fechaHora, duracion, modalidadFinal, notas</span>
+        );
+<span class="fc" id="L106">        String icsBase64 = Base64.getEncoder().encodeToString(contenidoIcs.getBytes(StandardCharsets.UTF_8));</span>
+
+<span class="fc" id="L108">        Map&lt;String, String&gt; adjuntoIcs = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L109">        adjuntoIcs.put(&quot;filename&quot;, &quot;entrevista-aquachile-SOL-&quot; + solicitudId + &quot;.ics&quot;);</span>
+<span class="fc" id="L110">        adjuntoIcs.put(&quot;content&quot;, icsBase64);</span>
+
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        String avisoReprogramacionHtml = esReprogramacion</span>
+<span class="fc" id="L113">                ? &quot;&lt;div style='background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; &quot;</span>
+                  + &quot;padding: 12px 16px; border-radius: 6px; margin-bottom: 16px;'&gt;&quot;
+                  + &quot;&lt;strong&gt;Aviso importante — Reprogramación de entrevista:&lt;/strong&gt; &quot;
+                  + &quot;La fecha u hora de tu entrevista ha sido actualizada. Por favor considera los nuevos datos a continuación.&quot;
+<span class="fc" id="L117">                  + &quot;&lt;/div&gt;&quot;</span>
+<span class="fc" id="L118">                : &quot;&quot;;</span>
+
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">        String psicologoHtml = (nombrePsicologo != null &amp;&amp; !nombrePsicologo.isBlank())</span>
+<span class="fc" id="L121">                ? &quot;&lt;p style='margin: 4px 0;'&gt;&lt;strong&gt;Psicólogo/a evaluador/a:&lt;/strong&gt; &quot;</span>
+<span class="fc" id="L122">                  + escaparHtml(nombrePsicologo)</span>
+<span class="pc bpc" id="L123" title="2 of 4 branches missed.">                  + (correoPsicologo != null &amp;&amp; !correoPsicologo.isBlank()</span>
+<span class="fc" id="L124">                     ? &quot; (&lt;a href='mailto:&quot; + escaparHtml(correoPsicologo) + &quot;' style='color: #0284c7;'&gt;&quot;</span>
+<span class="pc" id="L125">                       + escaparHtml(correoPsicologo) + &quot;&lt;/a&gt;)&quot; : &quot;&quot;)</span>
+<span class="fc" id="L126">                  + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L127">                : &quot;&quot;;</span>
+
+<span class="pc bpc" id="L129" title="1 of 4 branches missed.">        String notasHtml = (notas != null &amp;&amp; !notas.isBlank())</span>
+<span class="fc" id="L130">                ? &quot;&lt;p style='margin: 8px 0 4px 0;'&gt;&lt;strong&gt;Notas / Enlace:&lt;/strong&gt;&lt;br/&gt;&quot;</span>
+<span class="fc" id="L131">                  + escaparHtml(notas).replace(&quot;\n&quot;, &quot;&lt;br/&gt;&quot;) + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L132">                : &quot;&quot;;</span>
+
+<span class="pc bpc" id="L134" title="1 of 4 branches missed.">        String contactoSoporte = (correoPsicologo != null &amp;&amp; !correoPsicologo.isBlank())</span>
+<span class="fc" id="L135">                ? &quot;escríbenos directamente a &lt;strong&gt;&quot; + escaparHtml(correoPsicologo)</span>
+<span class="fc" id="L136">                  + &quot;&lt;/strong&gt; o a &lt;strong&gt;contacto@aquachile.com&lt;/strong&gt;&quot;</span>
+<span class="fc" id="L137">                : &quot;escríbenos a &lt;strong&gt;contacto@aquachile.com&lt;/strong&gt;&quot;;</span>
+
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        String asunto = esReprogramacion</span>
+<span class="fc" id="L140">                ? &quot;Reprogramación de Entrevista Psicolaboral — &quot; + cargo + &quot; (AquaChile)&quot;</span>
+<span class="fc" id="L141">                : &quot;Invitación a Entrevista Psicolaboral — &quot; + cargo + &quot; (AquaChile)&quot;;</span>
+
+<span class="fc bfc" id="L143" title="All 2 branches covered.">        String tituloHeader = esReprogramacion</span>
+<span class="fc" id="L144">                ? &quot;Entrevista Reprogramada — AquaChile&quot;</span>
+<span class="fc" id="L145">                : &quot;Invitación a Entrevista — AquaChile&quot;;</span>
+
+<span class="fc" id="L147">        String html = &quot;&lt;div style='font-family: Segoe UI, Arial, sans-serif; color: #0f172a; max-width: 600px; margin: 0 auto;'&gt;&quot;</span>
+                + &quot;&lt;div style='background: #0284c7; color: #ffffff; padding: 20px 24px; border-radius: 10px 10px 0 0;'&gt;&quot;
+<span class="fc" id="L149">                + &quot;&lt;h2 style='margin: 0;'&gt;&quot; + tituloHeader + &quot;&lt;/h2&gt;&quot;</span>
+                + &quot;&lt;/div&gt;&quot;
+                + &quot;&lt;div style='border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 10px 10px;'&gt;&quot;
+<span class="fc" id="L152">                + avisoReprogramacionHtml</span>
+<span class="fc" id="L153">                + &quot;&lt;p&gt;Hola &lt;strong&gt;&quot; + escaparHtml(nombreCandidato) + &quot;&lt;/strong&gt;,&lt;/p&gt;&quot;</span>
+<span class="fc bfc" id="L154" title="All 2 branches covered.">                + &quot;&lt;p&gt;&quot; + (esReprogramacion</span>
+<span class="fc" id="L155">                ? &quot;Te informamos el nuevo horario de tu entrevista psicolaboral para el cargo &lt;strong&gt;&quot;</span>
+<span class="fc" id="L156">                : &quot;Te invitamos a una entrevista psicolaboral para continuar en el proceso del cargo &lt;strong&gt;&quot;)</span>
+<span class="fc" id="L157">                + escaparHtml(cargo) + &quot;&lt;/strong&gt;.&lt;/p&gt;&quot;</span>
+                + &quot;&lt;div style='background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin: 18px 0;'&gt;&quot;
+<span class="fc" id="L159">                + &quot;&lt;p style='margin: 4px 0;'&gt;&lt;strong&gt;Fecha:&lt;/strong&gt; &quot; + fechaHora.format(fmtFecha) + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L160">                + &quot;&lt;p style='margin: 4px 0;'&gt;&lt;strong&gt;Hora:&lt;/strong&gt; &quot; + fechaHora.format(fmtHora) + &quot; hrs (Chile)&lt;/p&gt;&quot;</span>
+<span class="fc" id="L161">                + &quot;&lt;p style='margin: 4px 0;'&gt;&lt;strong&gt;Duración estimada:&lt;/strong&gt; &quot; + duracion + &quot; minutos&lt;/p&gt;&quot;</span>
+<span class="fc" id="L162">                + &quot;&lt;p style='margin: 4px 0;'&gt;&lt;strong&gt;Modalidad / Lugar:&lt;/strong&gt; &quot; + escaparHtml(modalidadFinal) + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L163">                + psicologoHtml</span>
+<span class="fc" id="L164">                + notasHtml</span>
+                + &quot;&lt;/div&gt;&quot;
+                + &quot;&lt;p&gt;Adjuntamos el archivo de calendario (&lt;strong&gt;.ics&lt;/strong&gt;) para que puedas agendarlo en Gmail, Outlook o Apple Calendar, &quot;
+                + &quot;o puedes añadirlo directamente haciendo clic aquí:&lt;/p&gt;&quot;
+                + &quot;&lt;p style='text-align: center; margin: 24px 0;'&gt;&quot;
+<span class="fc" id="L169">                + &quot;&lt;a href='&quot; + googleCalendarUrl + &quot;' style='background: #10b981; color: #ffffff; padding: 12px 20px; &quot;</span>
+                + &quot;text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;'&gt;&quot;
+                + &quot;Agregar a Google Calendar&lt;/a&gt;&lt;/p&gt;&quot;
+                + &quot;&lt;div style='background: #f1f5f9; border-radius: 8px; padding: 12px 16px; margin-top: 20px; font-size: 13px; color: #334155;'&gt;&quot;
+                + &quot;&lt;strong&gt;¿No puedes asistir o tienes algún percance?&lt;/strong&gt;&lt;br/&gt;&quot;
+<span class="fc" id="L174">                + &quot;Si necesitas reagendar o tienes problemas de conexión, &quot; + contactoSoporte</span>
+<span class="fc" id="L175">                + &quot; o llámanos al &lt;strong&gt;+56 65 2433500&lt;/strong&gt; indicando tu código &lt;strong&gt;#SOL-&quot; + solicitudId + &quot;&lt;/strong&gt;.&quot;</span>
+                + &quot;&lt;/div&gt;&quot;
+<span class="fc" id="L177">                + &quot;&lt;p style='color: #64748b; font-size: 12px; margin-top: 20px;'&gt;Solicitud #SOL-&quot; + solicitudId + &quot; · Portal de Selección AquaChile.&lt;/p&gt;&quot;</span>
+                + &quot;&lt;/div&gt;&lt;/div&gt;&quot;;
+
+<span class="fc" id="L180">        enviarCorreoResend(correoDestino, asunto, html, List.of(adjuntoIcs));</span>
+<span class="fc" id="L181">    }</span>
+
+    private void enviarCorreoResend(
+            String correoDestino,
+            String asunto,
+            String html,
+            List&lt;Map&lt;String, String&gt;&gt; attachments) {
+        try {
+<span class="fc" id="L189">            HttpHeaders headers = new HttpHeaders();</span>
+<span class="fc" id="L190">            headers.setContentType(MediaType.APPLICATION_JSON);</span>
+<span class="fc" id="L191">            headers.setBearerAuth(resendApiKey.trim());</span>
+
+<span class="fc" id="L193">            Map&lt;String, Object&gt; body = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L194">            body.put(&quot;from&quot;, fromEmail);</span>
+<span class="fc" id="L195">            body.put(&quot;to&quot;, List.of(correoDestino.trim()));</span>
+<span class="fc" id="L196">            body.put(&quot;subject&quot;, asunto);</span>
+<span class="fc" id="L197">            body.put(&quot;html&quot;, html);</span>
+<span class="pc bpc" id="L198" title="1 of 4 branches missed.">            if (attachments != null &amp;&amp; !attachments.isEmpty()) {</span>
+<span class="fc" id="L199">                body.put(&quot;attachments&quot;, attachments);</span>
+            }
+
+<span class="fc" id="L202">            HttpEntity&lt;Map&lt;String, Object&gt;&gt; request = new HttpEntity&lt;&gt;(body, headers);</span>
+<span class="fc" id="L203">            ResponseEntity&lt;String&gt; response = restTemplate.postForEntity(RESEND_API_URL, request, String.class);</span>
+
+<span class="fc" id="L205">            System.out.println(&quot;Correo enviado vía Resend a &quot; + correoDestino + &quot; (HTTP &quot; + response.getStatusCode().value() + &quot;)&quot;);</span>
+<span class="fc" id="L206">        } catch (HttpStatusCodeException ex) {</span>
+<span class="fc" id="L207">            System.err.println(&quot;Error HTTP de Resend al enviar a &quot; + correoDestino + &quot;: &quot;</span>
+<span class="fc" id="L208">                    + ex.getStatusCode() + &quot; - &quot; + ex.getResponseBodyAsString());</span>
+<span class="nc" id="L209">        } catch (Exception ex) {</span>
+<span class="nc" id="L210">            System.err.println(&quot;Error inesperado enviando correo vía Resend a &quot; + correoDestino + &quot;: &quot; + ex.getMessage());</span>
+        }
+<span class="fc" id="L212">    }</span>
+
+    private boolean validarConfiguracionYDestino(String correoDestino) {
+<span class="pc bpc" id="L215" title="1 of 4 branches missed.">        if (resendApiKey == null || resendApiKey.isBlank()) {</span>
+<span class="fc" id="L216">            System.err.println(&quot;Advertencia: RESEND_API_KEY no configurada. Se omite el envío de correo a &quot; + correoDestino);</span>
+<span class="fc" id="L217">            return false;</span>
+        }
+<span class="pc bpc" id="L219" title="1 of 4 branches missed.">        if (correoDestino == null || correoDestino.isBlank()) {</span>
+<span class="fc" id="L220">            System.err.println(&quot;Advertencia: Destinatario sin correo electrónico. Se omite envío.&quot;);</span>
+<span class="fc" id="L221">            return false;</span>
+        }
+<span class="fc" id="L223">        return true;</span>
+    }
+
+    private String generarContenidoIcs(
+            String nombreCandidato,
+            String cargo,
+            Long solicitudId,
+            LocalDateTime fechaHora,
+            int duracionMinutos,
+            String modalidad,
+            String notas) {
+
+<span class="fc" id="L235">        DateTimeFormatter fmtUtc = DateTimeFormatter.ofPattern(&quot;yyyyMMdd'T'HHmmss'Z'&quot;);</span>
+<span class="fc" id="L236">        ZonedDateTime inicioUtc = fechaHora.atZone(ZONA_CHILE).withZoneSameInstant(ZoneOffset.UTC);</span>
+<span class="fc" id="L237">        ZonedDateTime finUtc = inicioUtc.plusMinutes(duracionMinutos);</span>
+<span class="fc" id="L238">        ZonedDateTime ahoraUtc = ZonedDateTime.now(ZoneOffset.UTC);</span>
+
+<span class="fc" id="L240">        String descripcion = &quot;Entrevista psicolaboral AquaChile para &quot; + cargo</span>
+<span class="fc" id="L241">                + &quot; (#SOL-&quot; + solicitudId + &quot;). Candidato: &quot; + nombreCandidato</span>
+<span class="pc bpc" id="L242" title="1 of 4 branches missed.">                + (notas != null &amp;&amp; !notas.isBlank() ? &quot;\\nNotas: &quot; + notas.replace(&quot;\r&quot;, &quot;&quot;).replace(&quot;\n&quot;, &quot;\\n&quot;) : &quot;&quot;);</span>
+
+<span class="fc" id="L244">        return &quot;BEGIN:VCALENDAR\r\n&quot;</span>
+                + &quot;VERSION:2.0\r\n&quot;
+                + &quot;PRODID:-//AquaChile//Portal Seleccion//ES\r\n&quot;
+                + &quot;CALSCALE:GREGORIAN\r\n&quot;
+                + &quot;METHOD:REQUEST\r\n&quot;
+                + &quot;BEGIN:VEVENT\r\n&quot;
+<span class="fc" id="L250">                + &quot;UID:&quot; + UUID.randomUUID() + &quot;@aquachile.cl\r\n&quot;</span>
+<span class="fc" id="L251">                + &quot;DTSTAMP:&quot; + ahoraUtc.format(fmtUtc) + &quot;\r\n&quot;</span>
+<span class="fc" id="L252">                + &quot;DTSTART:&quot; + inicioUtc.format(fmtUtc) + &quot;\r\n&quot;</span>
+<span class="fc" id="L253">                + &quot;DTEND:&quot; + finUtc.format(fmtUtc) + &quot;\r\n&quot;</span>
+<span class="fc" id="L254">                + &quot;SUMMARY:Entrevista Psicolaboral AquaChile - &quot; + limpiarTextoIcs(cargo) + &quot;\r\n&quot;</span>
+<span class="fc" id="L255">                + &quot;DESCRIPTION:&quot; + limpiarTextoIcs(descripcion) + &quot;\r\n&quot;</span>
+<span class="fc" id="L256">                + &quot;LOCATION:&quot; + limpiarTextoIcs(modalidad) + &quot;\r\n&quot;</span>
+                + &quot;STATUS:CONFIRMED\r\n&quot;
+                + &quot;END:VEVENT\r\n&quot;
+                + &quot;END:VCALENDAR\r\n&quot;;
+    }
+
+    private String construirUrlGoogleCalendar(
+            String nombreCandidato,
+            String cargo,
+            String familiaCargo,
+            Long solicitudId,
+            LocalDateTime fechaHora,
+            int duracionMinutos,
+            String modalidad,
+            String notas) {
+
+<span class="fc" id="L272">        DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;yyyyMMdd'T'HHmmss&quot;);</span>
+<span class="fc" id="L273">        LocalDateTime fin = fechaHora.plusMinutes(duracionMinutos);</span>
+
+<span class="fc" id="L275">        String titulo = &quot;Entrevista Psicolaboral AquaChile — &quot; + nombreCandidato + &quot; (&quot; + cargo + &quot;)&quot;;</span>
+<span class="fc" id="L276">        String detalles = &quot;Candidato: &quot; + nombreCandidato</span>
+<span class="fc" id="L277">                + &quot;\nCargo: &quot; + cargo + &quot; (&quot; + familiaCargo + &quot;)&quot;</span>
+<span class="fc" id="L278">                + &quot;\nSolicitud: #SOL-&quot; + solicitudId</span>
+<span class="pc bpc" id="L279" title="1 of 4 branches missed.">                + (notas != null &amp;&amp; !notas.isBlank() ? &quot;\nNotas: &quot; + notas : &quot;&quot;);</span>
+
+<span class="fc" id="L281">        return &quot;https://calendar.google.com/calendar/render?action=TEMPLATE&quot;</span>
+<span class="fc" id="L282">                + &quot;&amp;text=&quot; + URLEncoder.encode(titulo, StandardCharsets.UTF_8)</span>
+<span class="fc" id="L283">                + &quot;&amp;dates=&quot; + fechaHora.format(fmt) + &quot;/&quot; + fin.format(fmt)</span>
+                + &quot;&amp;ctz=America/Santiago&quot;
+<span class="fc" id="L285">                + &quot;&amp;details=&quot; + URLEncoder.encode(detalles, StandardCharsets.UTF_8)</span>
+<span class="fc" id="L286">                + &quot;&amp;location=&quot; + URLEncoder.encode(modalidad, StandardCharsets.UTF_8);</span>
+    }
+
+    private String limpiarTextoIcs(String texto) {
+<span class="pc bpc" id="L290" title="1 of 2 branches missed.">        if (texto == null) return &quot;&quot;;</span>
+<span class="fc" id="L291">        return texto.replace(&quot;;&quot;, &quot;\\;&quot;).replace(&quot;,&quot;, &quot;\\,&quot;).replace(&quot;\r&quot;, &quot;&quot;);</span>
+    }
+
+    private String escaparHtml(String texto) {
+<span class="pc bpc" id="L295" title="1 of 2 branches missed.">        if (texto == null) return &quot;&quot;;</span>
+<span class="fc" id="L296">        return texto.replace(&quot;&amp;&quot;, &quot;&amp;amp;&quot;)</span>
+<span class="fc" id="L297">                .replace(&quot;&lt;&quot;, &quot;&amp;lt;&quot;)</span>
+<span class="fc" id="L298">                .replace(&quot;&gt;&quot;, &quot;&amp;gt;&quot;)</span>
+<span class="fc" id="L299">                .replace(&quot;\&quot;&quot;, &quot;&amp;quot;&quot;);</span>
+    }
+    public void enviarCredencialesNuevoUsuario(
+            String correoDestino,
+            String nombre,
+            String correoAcceso,
+            String passwordPlano,
+            String rol) {
+
+<span class="pc bpc" id="L308" title="1 of 2 branches missed.">        if (!validarConfiguracionYDestino(correoDestino)) {</span>
+<span class="nc" id="L309">            return;</span>
+        }
+
+<span class="fc" id="L312">        String asunto = &quot;Credenciales de acceso — Portal de Selección AquaChile&quot;;</span>
+<span class="fc" id="L313">        String html = &quot;&lt;div style='font-family: Segoe UI, Arial, sans-serif; color: #0f172a; max-width: 600px; margin: 0 auto;'&gt;&quot;</span>
+                + &quot;&lt;div style='background: #0284c7; color: #ffffff; padding: 20px 24px; border-radius: 10px 10px 0 0;'&gt;&quot;
+                + &quot;&lt;h2 style='margin: 0;'&gt;Bienvenido/a al Portal de Selección — AquaChile&lt;/h2&gt;&quot;
+                + &quot;&lt;/div&gt;&quot;
+                + &quot;&lt;div style='border: 1px solid #e2e8f0; border-top: none; padding: 24px; border-radius: 0 0 10px 10px;'&gt;&quot;
+<span class="fc" id="L318">                + &quot;&lt;p&gt;Hola &lt;strong&gt;&quot; + escaparHtml(nombre) + &quot;&lt;/strong&gt;,&lt;/p&gt;&quot;</span>
+                + &quot;&lt;p&gt;Se ha creado tu cuenta en el Portal Psicolaboral de AquaChile con el rol de &lt;strong&gt;&quot;
+<span class="fc" id="L320">                + escaparHtml(rol) + &quot;&lt;/strong&gt;.&lt;/p&gt;&quot;</span>
+                + &quot;&lt;div style='background: #f8fafc; border-left: 4px solid #0284c7; padding: 14px 16px; margin: 18px 0;'&gt;&quot;
+<span class="fc" id="L322">                + &quot;&lt;p style='margin: 4px 0;'&gt;&lt;strong&gt;Correo de acceso:&lt;/strong&gt; &quot; + escaparHtml(correoAcceso) + &quot;&lt;/p&gt;&quot;</span>
+<span class="fc" id="L323">                + &quot;&lt;p style='margin: 4px 0;'&gt;&lt;strong&gt;Contraseña temporal:&lt;/strong&gt; &quot; + escaparHtml(passwordPlano) + &quot;&lt;/p&gt;&quot;</span>
+                + &quot;&lt;/div&gt;&quot;
+                + &quot;&lt;p style='color: #64748b; font-size: 12px; margin-top: 24px;'&gt;&quot;
+                + &quot;Mensaje automático del Portal de Selección AquaChile. Por seguridad, no compartas tus credenciales.&quot;
+                + &quot;&lt;/p&gt;&quot;
+                + &quot;&lt;/div&gt;&lt;/div&gt;&quot;;
+
+<span class="fc" id="L330">        enviarCorreoResend(correoDestino, asunto, html, null);</span>
+<span class="fc" id="L331">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

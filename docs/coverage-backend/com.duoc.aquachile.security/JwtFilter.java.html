@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.security</a> &gt; <span class="el_source">JwtFilter.java</span></div><h1>JwtFilter.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.security;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.Collections;
+
+@Component
+<span class="fc" id="L20">public class JwtFilter extends OncePerRequestFilter {</span>
+
+    // Nota: Para la evaluación, puedes dejar esta clave aquí, pero en el mundo real
+    // se inyecta desde el .env usando @Value(&quot;${jwt.secret}&quot;)
+<span class="fc" id="L24">    private final String SECRET_KEY = &quot;AquaChileMVP2026_ClaveSecretaMuyLargaYSeguraParaFirmarElToken&quot;;</span>
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+
+<span class="fc" id="L30">        String header = request.getHeader(&quot;Authorization&quot;);</span>
+
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">        if (header != null &amp;&amp; header.startsWith(&quot;Bearer &quot;)) {</span>
+<span class="fc" id="L33">            String token = header.substring(7); // Quita la palabra &quot;Bearer &quot;</span>
+
+            try {
+                // 1. Desencriptar el token
+<span class="fc" id="L37">                Claims claims = Jwts.parserBuilder()</span>
+<span class="fc" id="L38">                        .setSigningKey(SECRET_KEY.getBytes())</span>
+<span class="fc" id="L39">                        .build()</span>
+<span class="fc" id="L40">                        .parseClaimsJws(token)</span>
+<span class="fc" id="L41">                        .getBody();</span>
+
+                // 2. Extraer datos (Usuario y Rol)
+<span class="fc" id="L44">                String correo = claims.getSubject();</span>
+<span class="fc" id="L45">                String rol = claims.get(&quot;rol&quot;, String.class);</span>
+
+                // 3. Crear Autoridad (Spring Security requiere el prefijo &quot;ROLE_&quot;)
+<span class="fc" id="L48">                GrantedAuthority authority = new SimpleGrantedAuthority(&quot;ROLE_&quot; + rol);</span>
+
+                // 4. Autenticar la petición en el contexto de Spring
+<span class="fc" id="L51">                UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(</span>
+<span class="fc" id="L52">                        correo, null, Collections.singletonList(authority));</span>
+
+<span class="fc" id="L54">                SecurityContextHolder.getContext().setAuthentication(auth);</span>
+
+<span class="fc" id="L56">            } catch (Exception e) {</span>
+                // Si el token expiró o fue manipulado, se limpia el contexto y se rechaza
+<span class="fc" id="L58">                SecurityContextHolder.clearContext();</span>
+            }
+        }
+
+        // Continuar con la cadena de filtros hacia el controlador
+<span class="fc" id="L63">        filterChain.doFilter(request, response);</span>
+<span class="fc" id="L64">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

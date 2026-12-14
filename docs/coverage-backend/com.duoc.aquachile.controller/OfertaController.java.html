@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OfertaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.duoc.aquachile.controller</a> &gt; <span class="el_source">OfertaController.java</span></div><h1>OfertaController.java</h1><pre class="source lang-java linenums">package com.duoc.aquachile.controller;
+
+import com.duoc.aquachile.dto.OfertaRequestDTO;
+import com.duoc.aquachile.model.Oferta;
+import com.duoc.aquachile.service.OfertaService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/ofertas&quot;)
+public class OfertaController {
+
+    private final OfertaService ofertaService;
+
+<span class="fc" id="L20">    public OfertaController(OfertaService ofertaService) {</span>
+<span class="fc" id="L21">        this.ofertaService = ofertaService;</span>
+<span class="fc" id="L22">    }</span>
+
+    // ==========================================
+    // RUTA PÚBLICA (Para el Landing de Amador)
+    // ==========================================
+
+    // Amador debe llamar a: GET /api/ofertas/public
+    @GetMapping(&quot;/public&quot;)
+    public ResponseEntity&lt;List&lt;Oferta&gt;&gt; listarActivasPublicas() {
+<span class="fc" id="L31">        return ResponseEntity.ok(ofertaService.obtenerActivas());</span>
+    }
+
+    // ==========================================
+    // RUTAS PRIVADAS (Solo para el Admin)
+    // ==========================================
+
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    @PostMapping
+    public ResponseEntity&lt;Oferta&gt; crear(@Valid @RequestBody OfertaRequestDTO dto) {
+<span class="fc" id="L41">        return new ResponseEntity&lt;&gt;(ofertaService.crearOferta(dto), HttpStatus.CREATED);</span>
+    }
+
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Oferta&gt;&gt; listarTodas() {
+<span class="fc" id="L47">        return ResponseEntity.ok(ofertaService.obtenerTodas());</span>
+    }
+
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Oferta&gt; actualizar(@PathVariable Long id, @Valid @RequestBody OfertaRequestDTO dto) {
+<span class="fc" id="L53">        return ResponseEntity.ok(ofertaService.actualizarOferta(id, dto));</span>
+    }
+
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    @PatchMapping(&quot;/{id}/estado&quot;)
+    public ResponseEntity&lt;Oferta&gt; cambiarEstado(@PathVariable Long id, @RequestParam boolean activo) {
+        // Ejemplo llamada: PATCH /api/ofertas/1/estado?activo=false
+<span class="fc" id="L60">        return ResponseEntity.ok(ofertaService.cambiarEstado(id, activo));</span>
+    }
+
+    @PreAuthorize(&quot;hasRole('ADMIN')&quot;)
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminar(@PathVariable Long id) {
+<span class="fc" id="L66">        ofertaService.eliminarOferta(id);</span>
+<span class="fc" id="L67">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
