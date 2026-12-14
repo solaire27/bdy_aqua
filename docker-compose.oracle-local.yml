@@ -1,0 +1,30 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: ${DB_PASSWORD:-AquaChile2026#BD}
+      APP_USER: ${DB_USERNAME:-aquachile_app}
+      APP_USER_PASSWORD: ${DB_PASSWORD:-AquaChile2026#BD}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    environment:
+      DB_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      DB_USERNAME: ${DB_USERNAME:-aquachile_app}
+      DB_PASSWORD: ${DB_PASSWORD:-AquaChile2026#BD}
+    depends_on:
+      oracle:
+        condition: service_healthy
+      mongo:
+        condition: service_started
+
+volumes:
+  oracle-data:
