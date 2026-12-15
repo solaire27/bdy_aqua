@@ -152,7 +152,7 @@ const ReportePromedios = () => {
         <section className="recent-candidates-card">
             <div className="recent-header">
                 <h3>Promedios IA por entrevista</h3>
-                <p>Resultado de FN_CALCULAR_PROMEDIO_IA. Un -1 significa que la entrevista no tiene las 3 competencias.</p>
+                <p>Resultado de FN_CALCULAR_PROMEDIO_IA. Escala 1 a 10. Un -1 significa que la IA todavía no evalúa el CV (faltan las 3 competencias).</p>
             </div>
             <button className="btn-guardar-modern" onClick={cargar} disabled={cargando}>
                 <FiRefreshCw /> {cargando ? 'Cargando...' : 'Cargar promedios'}
@@ -337,7 +337,8 @@ const DemoTriggers = () => {
 };
 
 const ReporteTalentos = () => {
-    const [umbral, setUmbral] = useState(85);
+    // Escala 1 a 10 (las 3 competencias que puntúa la IA)
+    const [umbral, setUmbral] = useState(8.5);
     const [lineas, setLineas] = useState(null);
     const [filas, setFilas] = useState(null);
     const { cargando, error, ejecutar } = useLlamada();
@@ -361,8 +362,9 @@ const ReporteTalentos = () => {
                     <input
                         id="umbral-talentos"
                         type="number"
-                        min="0"
-                        max="100"
+                        min="1"
+                        max="10"
+                        step="0.5"
                         value={umbral}
                         onChange={(e) => setUmbral(e.target.value)}
                     />

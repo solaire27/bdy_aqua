@@ -273,4 +273,20 @@ class EmailServiceTest {
         assertEquals("demo@gmail.com", logs.getAllValues().get(0).getDestinatario());
         assertTrue(logs.getAllValues().get(0).getAsunto().contains("psico@aquachile.cl"));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void redireccionTodos_DesviaTambienCorreosDeCandidatos() {
+        ReflectionTestUtils.setField(emailService, "redireccionTodos", "demo@gmail.com");
+        when(restTemplate.postForEntity(anyString(), any(HttpEntity.class), eq(String.class)))
+                .thenReturn(new ResponseEntity<>("{}", HttpStatus.OK));
+
+        emailService.enviarCambioEtapa("candidato@example.com", "María", "Buzo", 7L, "En revisión");
+
+        ArgumentCaptor<HttpEntity> captor = ArgumentCaptor.forClass(HttpEntity.class);
+        verify(restTemplate).postForEntity(anyString(), captor.capture(), eq(String.class));
+        Map<String, Object> body = (Map<String, Object>) captor.getValue().getBody();
+        assertEquals(List.of("demo@gmail.com"), body.get("to"));
+        assertTrue(((String) body.get("subject")).startsWith("[Demo: para candidato@example.com]"));
+    }
 }

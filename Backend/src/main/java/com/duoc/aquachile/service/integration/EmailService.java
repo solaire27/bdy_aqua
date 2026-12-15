@@ -41,6 +41,10 @@ public class EmailService {
     @Value("${resend.redireccion.internos:}")
     private String redireccionInternos;
 
+    // Demo BDY1103: si se define, TODOS los correos (candidatos incluidos) se desvían a esta dirección.
+    @Value("${resend.redireccion.todos:}")
+    private String redireccionTodos;
+
     private final RestTemplate restTemplate;
     private final EnvioCorreoRepository envioCorreoRepository;
 
@@ -280,9 +284,15 @@ public class EmailService {
         }
     }
 
-    /** Desvía correos @aquachile.cl (cuentas ficticias) a RESEND_REDIRECCION_INTERNOS si está definida. */
+    /**
+     * RESEND_REDIRECCION_TODOS desvía cualquier correo; si no está, RESEND_REDIRECCION_INTERNOS
+     * desvía solo los @aquachile.cl (cuentas ficticias).
+     */
     private String resolverDestino(String correoDestino) {
         String limpio = correoDestino.trim();
+        if (redireccionTodos != null && !redireccionTodos.isBlank()) {
+            return redireccionTodos.trim();
+        }
         if (redireccionInternos != null && !redireccionInternos.isBlank()
                 && limpio.toLowerCase().endsWith("@aquachile.cl")) {
             return redireccionInternos.trim();

@@ -31,3 +31,6 @@ npm-debug.log*
 .vscode/
 
 **/.idea/
+
+# CVs ficticios de la demo BDY1103 (sí se versionan)
+!demo/postulaciones/cvs/*.pdf

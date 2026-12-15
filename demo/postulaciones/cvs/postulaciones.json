@@ -1,0 +1,122 @@
+[
+  {
+    "archivo": "cv_camila_andrade_vera.pdf",
+    "candidato": {
+      "nombre": "Camila Andrade Vera",
+      "correo": "camila.andrade.vera@example.com",
+      "telefono": "+56981234501",
+      "cargoPostulacion": "Jefe de Turno",
+      "familiaCargo": "Jefatura",
+      "rut": "16482935-9",
+      "fechaNacimiento": "1990-04-12"
+    }
+  },
+  {
+    "archivo": "cv_rodrigo_barrientos_paredes.pdf",
+    "candidato": {
+      "nombre": "Rodrigo Barrientos Paredes",
+      "correo": "rodrigo.barrientos.paredes@example.com",
+      "telefono": "+56981234502",
+      "cargoPostulacion": "Jefe de Turno",
+      "familiaCargo": "Jefatura",
+      "rut": "19834512-1",
+      "fechaNacimiento": "1999-09-03"
+    }
+  },
+  {
+    "archivo": "cv_fernanda_oyarzun_millan.pdf",
+    "candidato": {
+      "nombre": "Fernanda Oyarzún Millán",
+      "correo": "fernanda.oyarzun.millan@example.com",
+      "telefono": "+56981234503",
+      "cargoPostulacion": "Operario de Planta",
+      "familiaCargo": "Operativo",
+      "rut": "18273645-7",
+      "fechaNacimiento": "1995-01-22"
+    }
+  },
+  {
+    "archivo": "cv_diego_carcamo_soto.pdf",
+    "candidato": {
+      "nombre": "Diego Cárcamo Soto",
+      "correo": "diego.carcamo.soto@example.com",
+      "telefono": "+56981234504",
+      "cargoPostulacion": "Operario de Planta",
+      "familiaCargo": "Operativo",
+      "rut": "20345678-6",
+      "fechaNacimiento": "2003-06-15"
+    }
+  },
+  {
+    "archivo": "cv_valentina_munoz_cardenas.pdf",
+    "candidato": {
+      "nombre": "Valentina Muñoz Cárdenas",
+      "correo": "valentina.munoz.cardenas@example.com",
+      "telefono": "+56981234505",
+      "cargoPostulacion": "Analista Contable",
+      "familiaCargo": "Administrativo",
+      "rut": "17654321-3",
+      "fechaNacimiento": "1992-11-30"
+    }
+  },
+  {
+    "archivo": "cv_javier_toledo_ruiz.pdf",
+    "candidato": {
+      "nombre": "Javier Toledo Ruiz",
+      "correo": "javier.toledo.ruiz@example.com",
+      "telefono": "+56981234506",
+      "cargoPostulacion": "Técnico de Mantenimiento",
+      "familiaCargo": "Operativo",
+      "rut": "15987654-3",
+      "fechaNacimiento": "1985-02-08"
+    }
+  },
+  {
+    "archivo": "cv_constanza_perez_alvarado.pdf",
+    "candidato": {
+      "nombre": "Constanza Pérez Alvarado",
+      "correo": "constanza.perez.alvarado@example.com",
+      "telefono": "+56981234507",
+      "cargoPostulacion": "Ejecutivo de RRHH",
+      "familiaCargo": "Administrativo",
+      "rut": "19123456-1",
+      "fechaNacimiento": "1998-07-19"
+    }
+  },
+  {
+    "archivo": "cv_matias_gallardo_henriquez.pdf",
+    "candidato": {
+      "nombre": "Matías Gallardo Henríquez",
+      "correo": "matias.gallardo.henriquez@example.com",
+      "telefono": "+56981234508",
+      "cargoPostulacion": "Jefe de Logística",
+      "familiaCargo": "Jefatura",
+      "rut": "16789012-1",
+      "fechaNacimiento": "1988-03-27"
+    }
+  },
+  {
+    "archivo": "cv_antonia_silva_navarro.pdf",
+    "candidato": {
+      "nombre": "Antonia Silva Navarro",
+      "correo": "antonia.silva.navarro@example.com",
+      "telefono": "+56981234509",
+      "cargoPostulacion": "Supervisor de Área",
+      "familiaCargo": "Jefatura",
+      "rut": "17345098-2",
+      "fechaNacimiento": "1991-12-05"
+    }
+  },
+  {
+    "archivo": "cv_sebastian_rojas_mansilla.pdf",
+    "candidato": {
+      "nombre": "Sebastián Rojas Mansilla",
+      "correo": "sebastian.rojas.mansilla@example.com",
+      "telefono": "+56981234510",
+      "cargoPostulacion": "Asistente Administrativo",
+      "familiaCargo": "Administrativo",
+      "rut": "18901234-9",
+      "fechaNacimiento": "1996-08-11"
+    }
+  }
+]

@@ -16,7 +16,7 @@ import java.util.Map;
 /**
  * Reportes RRHH (BDY1103): llama a PKG_RRHH_SALMONERA y lee las tablas del taller con JDBC.
  * No usa JPA porque las tablas del taller (Entrevista, Candidatos, Auditoria_RRHH...) no son
- * entidades de la app: las creó el script BDY1103_script_completo_v2.sql.
+ * entidades de la app: las creó el script BDY1103_script_completo_v3.sql.
  */
 @Service
 public class ReportesService {

@@ -47,6 +47,7 @@ class SolicitudServiceTest {
     @Mock private ReservaRepository reservaRepository;
     @Mock private GoogleCalendarService googleCalendarService;
     @Mock private BitacoraService bitacoraService;
+    @Mock private CompetenciasIaService competenciasIaService;
 
     @InjectMocks
     private SolicitudService solicitudService;
@@ -249,6 +250,7 @@ class SolicitudServiceTest {
         when(aiService.evaluarCvConIA("cv.pdf", "Analista")).thenReturn("3 preguntas sugeridas");
         solicitudService.procesarEvaluacionEnSegundoPlano(5L, "cv.pdf", "Analista");
         assertEquals("3 preguntas sugeridas", sol.getRecomendacionIa());
+        verify(competenciasIaService).guardar(5L, "3 preguntas sugeridas");
     }
 
     @Test
