@@ -132,17 +132,36 @@ public class ReportesService {
 
     public List<Map<String, Object>> auditoriaSentencias() {
         return jdbcTemplate.queryForList("""
-                SELECT ID_Auditoria AS "id", Operacion AS "operacion", Usuario_BD AS "usuarioBd",
-                       TO_CHAR(Fecha_Hora, 'YYYY-MM-DD HH24:MI:SS') AS "fechaHora"
+                SELECT ID_Auditoria AS "id", TO_CHAR(Fecha_Hora, 'YYYY-MM-DD HH24:MI:SS') AS "fechaHora",
+                       Operacion AS "operacion", Filas AS "filas", Detalle AS "detalle", Usuario_BD AS "usuarioBd"
                 FROM Auditoria_Sentencias
                 ORDER BY ID_Auditoria DESC""");
     }
 
     // ---------- UPDATE que disparan los triggers ----------
 
-    /** Si TRG_VALIDAR_EVALUACION lanza ORA-20001, GlobalExceptionHandler lo devuelve como 409. */
+    /**
+     * Cambia el estado en la postulación de la app (solicitud_evaluacion), no directo en Entrevista:
+     * TRG_PUENTE_SOLICITUD lo copia a Entrevista, ahí corre TRG_VALIDAR_EVALUACION y el tablero
+     * kanban queda igual que la tabla del taller. Si TRG_VALIDAR_EVALUACION lanza ORA-20001,
+     * GlobalExceptionHandler lo devuelve como 409.
+     */
     public void cambiarEstado(Long entrevistaId, Integer estadoId) {
-        int filas = jdbcTemplate.update("UPDATE Entrevista SET Estado_ID = ? WHERE ID = ?", estadoId, entrevistaId);
+        String estadoApp = switch (estadoId) {
+            case 1 -> "NUEVA_POSTULACION";
+            case 2 -> "PENDIENTE";
+            case 3 -> "FINALIZADA";
+            default -> throw new IllegalArgumentException("estadoId debe ser 1, 2 o 3");
+        };
+        // Solo si cambia el estado del taller (EN_PROCESO ya es "En Evaluación": no se devuelve a PENDIENTE)
+        int filas = jdbcTemplate.update(
+                "UPDATE solicitud_evaluacion SET estado = ? WHERE id = ? AND FN_ESTADO_TALLER(estado) <> ?",
+                estadoApp, entrevistaId, estadoId);
+        if (filas > 0) {
+            return;
+        }
+        // Ya estaba en ese estado (o la entrevista no tiene postulación): UPDATE directo, igual dispara los triggers
+        filas = jdbcTemplate.update("UPDATE Entrevista SET Estado_ID = ? WHERE ID = ?", estadoId, entrevistaId);
         if (filas == 0) {
             throw new ResourceNotFoundException("No existe la entrevista " + entrevistaId);
         }

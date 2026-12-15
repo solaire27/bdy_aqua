@@ -262,7 +262,9 @@ CREATE TABLE Auditoria_Sentencias (
                                       ID_Auditoria NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                       Usuario_BD   VARCHAR2(50),
                                       Operacion    VARCHAR2(10),
-                                      Fecha_Hora   TIMESTAMP
+                                      Fecha_Hora   TIMESTAMP,
+                                      Filas        NUMBER,          -- filas afectadas por la sentencia
+                                      Detalle      VARCHAR2(4000)   -- que entrevistas cambiaron y como
 );
 
 -- =============================================================================
@@ -548,6 +550,90 @@ END;
 -- =============================================================================
 -- 7. TRIGGER DE SENTENCIA
 -- =============================================================================
+-- Un trigger de sentencia no ve las filas (no tiene :OLD/:NEW). Para que la auditoria diga QUE
+-- cambio, un trigger compuesto junta el detalle fila por fila en variables de un package y el
+-- trigger de sentencia las lee al final y escribe UNA sola fila en Auditoria_Sentencias.
+
+-- Variables compartidas entre los dos triggers (viven en la sesion)
+CREATE OR REPLACE PACKAGE PKG_AUDITORIA_SENTENCIAS IS
+    g_filas   NUMBER := 0;
+    g_detalle VARCHAR2(4000);
+END PKG_AUDITORIA_SENTENCIAS;
+/
+
+-- Trigger compuesto: limpia las variables al inicio de la sentencia y anota cada fila afectada
+CREATE OR REPLACE TRIGGER TRG_DETALLE_SENTENCIA_ENTREVISTA
+FOR INSERT OR UPDATE OR DELETE ON Entrevista
+COMPOUND TRIGGER
+
+    FUNCTION FN_NOMBRE_ESTADO(p_id IN NUMBER) RETURN VARCHAR2 IS
+        v_nombre Estado.Tipo_Estado%TYPE;
+    BEGIN
+        IF p_id IS NULL THEN RETURN 'sin estado'; END IF;
+        SELECT MIN(Tipo_Estado) INTO v_nombre FROM Estado WHERE ID = p_id;
+        RETURN NVL(v_nombre, TO_CHAR(p_id));
+    END FN_NOMBRE_ESTADO;
+
+    FUNCTION FN_NOMBRE_DECISION(p_id IN NUMBER) RETURN VARCHAR2 IS
+        v_nombre Decision.Resultado%TYPE;
+    BEGIN
+        IF p_id IS NULL THEN RETURN 'sin decision'; END IF;
+        SELECT MIN(Resultado) INTO v_nombre FROM Decision WHERE ID = p_id;
+        RETURN NVL(v_nombre, TO_CHAR(p_id));
+    END FN_NOMBRE_DECISION;
+
+    FUNCTION FN_NOMBRE_CANDIDATO(p_id IN NUMBER) RETURN VARCHAR2 IS
+        v_nombre Candidatos.Nombre%TYPE;
+    BEGIN
+        SELECT MIN(Nombre) INTO v_nombre FROM Candidatos WHERE Id = p_id;
+        RETURN NVL(v_nombre, 'candidato ' || p_id);
+    END FN_NOMBRE_CANDIDATO;
+
+    BEFORE STATEMENT IS
+    BEGIN
+        PKG_AUDITORIA_SENTENCIAS.g_filas   := 0;
+        PKG_AUDITORIA_SENTENCIAS.g_detalle := NULL;
+    END BEFORE STATEMENT;
+
+    AFTER EACH ROW IS
+        v_linea VARCHAR2(1000);  -- en bytes: nombres con tildes ocupan mas
+    BEGIN
+        IF INSERTING THEN
+            v_linea := 'Entrevista ' || :NEW.ID || ' (' || FN_NOMBRE_CANDIDATO(:NEW.Candidatos_Id)
+                       || '): creada en estado ' || FN_NOMBRE_ESTADO(:NEW.Estado_ID);
+        ELSIF DELETING THEN
+            v_linea := 'Entrevista ' || :OLD.ID || ' (' || FN_NOMBRE_CANDIDATO(:OLD.Candidatos_Id)
+                       || '): eliminada (estaba en ' || FN_NOMBRE_ESTADO(:OLD.Estado_ID) || ')';
+        ELSE
+            v_linea := 'Entrevista ' || :NEW.ID || ' (' || FN_NOMBRE_CANDIDATO(:NEW.Candidatos_Id) || '):';
+            IF NVL(:OLD.Estado_ID, -1) != NVL(:NEW.Estado_ID, -1) THEN
+                v_linea := v_linea || ' estado ' || FN_NOMBRE_ESTADO(:OLD.Estado_ID)
+                           || ' -> ' || FN_NOMBRE_ESTADO(:NEW.Estado_ID);
+            END IF;
+            IF NVL(:OLD.Decision_ID, -1) != NVL(:NEW.Decision_ID, -1) THEN
+                v_linea := v_linea || ' decision ' || FN_NOMBRE_DECISION(:OLD.Decision_ID)
+                           || ' -> ' || FN_NOMBRE_DECISION(:NEW.Decision_ID);
+            END IF;
+            IF NVL(:OLD.Estado_ID, -1) = NVL(:NEW.Estado_ID, -1)
+               AND NVL(:OLD.Decision_ID, -1) = NVL(:NEW.Decision_ID, -1) THEN
+                v_linea := v_linea || ' sin cambio de estado ni decision (sigue en '
+                           || FN_NOMBRE_ESTADO(:NEW.Estado_ID) || ')';
+            END IF;
+        END IF;
+
+        PKG_AUDITORIA_SENTENCIAS.g_filas := PKG_AUDITORIA_SENTENCIAS.g_filas + 1;
+        IF PKG_AUDITORIA_SENTENCIAS.g_detalle IS NULL THEN
+            PKG_AUDITORIA_SENTENCIAS.g_detalle := v_linea;
+        ELSIF LENGTHB(PKG_AUDITORIA_SENTENCIAS.g_detalle) + LENGTHB(v_linea) < 3900 THEN
+            PKG_AUDITORIA_SENTENCIAS.g_detalle := PKG_AUDITORIA_SENTENCIAS.g_detalle || ' | ' || v_linea;
+        ELSIF PKG_AUDITORIA_SENTENCIAS.g_detalle NOT LIKE '%| ...' THEN
+            PKG_AUDITORIA_SENTENCIAS.g_detalle := PKG_AUDITORIA_SENTENCIAS.g_detalle || ' | ...';
+        END IF;
+    END AFTER EACH ROW;
+
+END TRG_DETALLE_SENTENCIA_ENTREVISTA;
+/
+
 -- TRIGGER A NIVEL DE SENTENCIA (sin FOR EACH ROW)
 --    Se dispara UNA vez por sentencia DML sobre Entrevista, sin importar cuantas filas afecte.
 CREATE OR REPLACE TRIGGER TRG_AUDITAR_SENTENCIA_ENTREVISTA
@@ -563,8 +649,12 @@ ELSE
         v_operacion := 'DELETE';
 END IF;
 
-INSERT INTO Auditoria_Sentencias (Usuario_BD, Operacion, Fecha_Hora)
-VALUES (USER, v_operacion, SYSTIMESTAMP);
+INSERT INTO Auditoria_Sentencias (Usuario_BD, Operacion, Fecha_Hora, Filas, Detalle)
+VALUES (USER, v_operacion, SYSTIMESTAMP, PKG_AUDITORIA_SENTENCIAS.g_filas,
+        NVL(PKG_AUDITORIA_SENTENCIAS.g_detalle, 'Ninguna entrevista afectada'));
+
+PKG_AUDITORIA_SENTENCIAS.g_filas   := 0;
+PKG_AUDITORIA_SENTENCIAS.g_detalle := NULL;
 END;
 /
 
@@ -715,7 +805,7 @@ COMMIT;
 -- =============================================================================
 -- 8. VERIFICACION (solo lectura: no modifica datos)
 -- =============================================================================
--- 8.1 Objetos compilados. Esperado: PACKAGE, PACKAGE BODY, 2 FUNCTION y 6 TRIGGER, todos VALID
+-- 8.1 Objetos compilados. Esperado: 2 PACKAGE, 1 PACKAGE BODY, 2 FUNCTION y 7 TRIGGER, todos VALID
 SELECT object_type, object_name, status
 FROM user_objects
 WHERE object_type IN ('PACKAGE','PACKAGE BODY','TRIGGER','FUNCTION')
