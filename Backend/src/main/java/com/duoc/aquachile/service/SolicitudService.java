@@ -47,6 +47,7 @@ public class SolicitudService {
     private final ReservaRepository reservaRepository;
     private final GoogleCalendarService googleCalendarService;
     private final BitacoraService bitacoraService;
+    private final CompetenciasIaService competenciasIaService;
 
     private static final DateTimeFormatter FMT_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
@@ -59,7 +60,8 @@ public class SolicitudService {
             EmailService emailService,
             ReservaRepository reservaRepository,
             GoogleCalendarService googleCalendarService,
-            BitacoraService bitacoraService) {
+            BitacoraService bitacoraService,
+            CompetenciasIaService competenciasIaService) {
         this.solicitudRepository = solicitudRepository;
         this.candidatoService = candidatoService;
         this.candidatoRepository = candidatoRepository;
@@ -69,6 +71,7 @@ public class SolicitudService {
         this.reservaRepository = reservaRepository;
         this.googleCalendarService = googleCalendarService;
         this.bitacoraService = bitacoraService;
+        this.competenciasIaService = competenciasIaService;
     }
 
     @Transactional
@@ -360,6 +363,7 @@ public class SolicitudService {
             SolicitudEvaluacion solicitud = obtenerPorId(solicitudId);
             solicitud.setRecomendacionIa(recomendacion);
             solicitudRepository.save(solicitud);
+            guardarCompetenciasTaller(solicitudId, recomendacion);
         } catch (Exception e) {
             System.err.println("Error procesando IA en segundo plano para la solicitud " + solicitudId + ": " + e.getMessage());
             try {
@@ -369,6 +373,19 @@ public class SolicitudService {
             } catch (Exception ex) {
                 System.err.println("No se pudo guardar el estado de error de IA para la solicitud " + solicitudId + ": " + ex.getMessage());
             }
+        }
+    }
+
+    /** BDY1103: las 3 competencias X/10 de la respuesta van a Detalle_Competencias (entrevista = solicitud). */
+    private void guardarCompetenciasTaller(Long solicitudId, String recomendacion) {
+        if (recomendacion.startsWith("Error") || recomendacion.contains("No se recibió respuesta válida")) {
+            return;
+        }
+        try {
+            competenciasIaService.guardar(solicitudId, recomendacion);
+        } catch (Exception e) {
+            // Si falla Oracle no se pierde la recomendación, que ya quedó guardada en la solicitud
+            System.err.println("No se pudieron guardar las competencias IA de la solicitud " + solicitudId + ": " + e.getMessage());
         }
     }
 

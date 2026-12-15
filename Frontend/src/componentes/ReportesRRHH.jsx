@@ -21,10 +21,13 @@ const estiloConsola = {
 };
 
 // No hay endpoint de catálogos: valores fijos de las tablas Estado y Decision
+// Completado (3) se registra como dictamen, igual que en la app: la postulación pasa a Finalizada
 const ESTADOS = [
-    { id: 1, nombre: 'Solicitado' },
-    { id: 2, nombre: 'En Evaluación' },
-    { id: 3, nombre: 'Completado' }
+    { valor: 'apto', estadoId: 3, resultado: 'Apto', nombre: 'Finalizar: Apto' },
+    { valor: 'apto-obs', estadoId: 3, resultado: 'Apto con Observaciones', nombre: 'Finalizar: Apto con Observaciones' },
+    { valor: 'no-apto', estadoId: 3, resultado: 'No Apto', nombre: 'Finalizar: No Apto' },
+    { valor: 'evaluacion', estadoId: 2, nombre: 'Volver a En Evaluación' },
+    { valor: 'solicitado', estadoId: 1, nombre: 'Volver a Solicitado' }
 ];
 const DECISIONES = [
     { id: 1, nombre: 'Seleccionado' },
@@ -152,7 +155,7 @@ const ReportePromedios = () => {
         <section className="recent-candidates-card">
             <div className="recent-header">
                 <h3>Promedios IA por entrevista</h3>
-                <p>Resultado de FN_CALCULAR_PROMEDIO_IA. Un -1 significa que la entrevista no tiene las 3 competencias.</p>
+                <p>Resultado de FN_CALCULAR_PROMEDIO_IA. Escala 1 a 10. Un -1 significa que la IA todavía no evalúa el CV (faltan las 3 competencias).</p>
             </div>
             <button className="btn-guardar-modern" onClick={cargar} disabled={cargando}>
                 <FiRefreshCw /> {cargando ? 'Cargando...' : 'Cargar promedios'}
@@ -225,7 +228,7 @@ const Auditoria = () => {
             <section className="recent-candidates-card" style={{ marginTop: '20px' }}>
                 <div className="recent-header">
                     <h3>Auditoría de sentencias</h3>
-                    <p>Filas de Auditoria_Sentencias, escritas por el trigger de sentencia TRG_AUDITAR_SENTENCIA_ENTREVISTA (una por sentencia, no por fila).</p>
+                    <p>Filas de Auditoria_Sentencias, escritas por el trigger de sentencia TRG_AUDITAR_SENTENCIA_ENTREVISTA (una por sentencia, no por fila). El detalle lo arma el trigger compuesto TRG_DETALLE_SENTENCIA_ENTREVISTA.</p>
                 </div>
                 {sentencias && <TablaGenerica filas={sentencias} />}
             </section>
@@ -234,7 +237,7 @@ const Auditoria = () => {
 };
 
 const DemoTriggers = () => {
-    const [estado, setEstado] = useState({ entrevistaId: '', estadoId: 3 });
+    const [estado, setEstado] = useState({ entrevistaId: '', valor: 'apto' });
     const [decision, setDecision] = useState({ entrevistaId: '', decisionId: 1 });
     const [okEstado, setOkEstado] = useState('');
     const [okDecision, setOkDecision] = useState('');
@@ -245,8 +248,13 @@ const DemoTriggers = () => {
     const enviarEstado = async (e) => {
         e.preventDefault();
         setOkEstado('');
-        const res = await llamadaEstado.ejecutar(() => cambiarEstadoEntrevista(estado.entrevistaId, estado.estadoId));
-        if (res) setOkEstado(`Estado de la entrevista ${estado.entrevistaId} actualizado.`);
+        const opcion = ESTADOS.find((o) => o.valor === estado.valor);
+        const res = await llamadaEstado.ejecutar(() => cambiarEstadoEntrevista(estado.entrevistaId, opcion.estadoId, opcion.resultado));
+        if (res) {
+            setOkEstado(opcion.resultado
+                ? `Postulación ${estado.entrevistaId} finalizada con dictamen "${opcion.resultado}".`
+                : `Estado de la entrevista ${estado.entrevistaId} actualizado.`);
+        }
     };
 
     const enviarDecision = async (e) => {
@@ -267,7 +275,7 @@ const DemoTriggers = () => {
             <section className="recent-candidates-card">
                 <div className="recent-header">
                     <h3>Cambiar estado de una entrevista</h3>
-                    <p>TRG_VALIDAR_EVALUACION rechaza el cambio (ORA-20001) si la entrevista no tiene las 3 competencias.</p>
+                    <p>Finalizar registra el dictamen como en la app: la postulación pasa a Finalizada (TRG_PUENTE_SOLICITUD lo copia a Entrevista como Completado) y TRG_PUENTE_DICTAMEN asigna la decisión. TRG_VALIDAR_EVALUACION rechaza el cambio (ORA-20001) si la entrevista no tiene las 3 competencias.</p>
                 </div>
                 <form onSubmit={enviarEstado} style={estiloFila}>
                     <div className="create-field" style={{ maxWidth: '160px' }}>
@@ -280,14 +288,14 @@ const DemoTriggers = () => {
                             onChange={(e) => setEstado({ ...estado, entrevistaId: e.target.value })}
                         />
                     </div>
-                    <div className="create-field" style={{ maxWidth: '200px' }}>
+                    <div className="create-field" style={{ maxWidth: '300px' }}>
                         <label htmlFor="estado-nuevo">Nuevo estado</label>
                         <select
                             id="estado-nuevo"
-                            value={estado.estadoId}
-                            onChange={(e) => setEstado({ ...estado, estadoId: Number(e.target.value) })}
+                            value={estado.valor}
+                            onChange={(e) => setEstado({ ...estado, valor: e.target.value })}
                         >
-                            {ESTADOS.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
+                            {ESTADOS.map((o) => <option key={o.valor} value={o.valor}>{o.nombre}</option>)}
                         </select>
                     </div>
                     <button type="submit" className="btn-guardar-modern" disabled={llamadaEstado.cargando || !estado.entrevistaId}>
@@ -337,7 +345,8 @@ const DemoTriggers = () => {
 };
 
 const ReporteTalentos = () => {
-    const [umbral, setUmbral] = useState(85);
+    // Escala 1 a 10 (las 3 competencias que puntúa la IA)
+    const [umbral, setUmbral] = useState(8.5);
     const [lineas, setLineas] = useState(null);
     const [filas, setFilas] = useState(null);
     const { cargando, error, ejecutar } = useLlamada();
@@ -361,8 +370,9 @@ const ReporteTalentos = () => {
                     <input
                         id="umbral-talentos"
                         type="number"
-                        min="0"
-                        max="100"
+                        min="1"
+                        max="10"
+                        step="0.5"
                         value={umbral}
                         onChange={(e) => setUmbral(e.target.value)}
                     />

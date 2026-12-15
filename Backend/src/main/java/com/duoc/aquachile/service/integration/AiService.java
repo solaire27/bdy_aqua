@@ -128,12 +128,20 @@ public class AiService {
                 - Punto breve 1
                 - Punto breve 2
 
+                Competencias:
+                - Nombre de la competencia 1: X/10 - Comentario breve
+                - Nombre de la competencia 2: X/10 - Comentario breve
+                - Nombre de la competencia 3: X/10 - Comentario breve
+
                 Preguntas sugeridas:
                                 1) Pregunta 1
                                 2) Pregunta 2
                                 3) Pregunta 3
 
                 Nota: Apoyo orientativo sujeto a revisión humana obligatoria.
+
+                En Competencias elige exactamente las 3 competencias más relevantes para el cargo y
+                puntúa cada una con un entero de 1 a 10 según la evidencia del CV (nombre de máximo 50 caracteres).
                 """;
 
         if (config == null) {
@@ -185,7 +193,7 @@ public class AiService {
         long inicioDescarga = System.currentTimeMillis();
         String endpoint = supabaseUrl + "/storage/v1/object/cv_candidatos/" + nombreArchivoSupabase;
         HttpHeaders headersDescarga = new HttpHeaders();
-        headersDescarga.setBearerAuth(serviceRoleKey);
+        SupabaseStorageService.autenticar(headersDescarga, serviceRoleKey);
         HttpEntity<Void> requestDescarga = new HttpEntity<>(headersDescarga);
 
         ResponseEntity<byte[]> responseDescarga = restTemplate.exchange(

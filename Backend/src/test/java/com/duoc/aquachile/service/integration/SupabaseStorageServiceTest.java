@@ -110,4 +110,20 @@ class SupabaseStorageServiceTest {
         assertTrue(storageService.generarNombreCarpeta(" ").startsWith("postulante_"));
         assertTrue(storageService.generarNombreCarpeta(null).startsWith("postulante_"));
     }
+
+    @Test
+    void autenticar_ClaveSecretaNueva_SoloApikey() {
+        org.springframework.http.HttpHeaders h = new org.springframework.http.HttpHeaders();
+        SupabaseStorageService.autenticar(h, " sb_secret_abc ");
+        assertEquals("sb_secret_abc", h.getFirst("apikey"));
+        assertNull(h.getFirst(org.springframework.http.HttpHeaders.AUTHORIZATION));
+    }
+
+    @Test
+    void autenticar_ClaveLegacyJwt_ApikeyYBearer() {
+        org.springframework.http.HttpHeaders h = new org.springframework.http.HttpHeaders();
+        SupabaseStorageService.autenticar(h, "eyJhbGciOi.x.y");
+        assertEquals("eyJhbGciOi.x.y", h.getFirst("apikey"));
+        assertEquals("Bearer eyJhbGciOi.x.y", h.getFirst(org.springframework.http.HttpHeaders.AUTHORIZATION));
+    }
 }

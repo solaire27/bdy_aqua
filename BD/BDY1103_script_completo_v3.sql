@@ -1,11 +1,19 @@
 -- =============================================================================
 -- BDY1103 - SCRIPT UNICO Y COMPLETO (AquaChile, Oracle)
--- Ejecutar completo, de una sola vez, en una base de datos NUEVA y con un usuario
--- propio (no ADMIN). En SQL Developer: abrir el archivo y usar "Run Script" (F5).
+-- Ejecutar completo, de una sola vez, con el MISMO usuario que usa la app (DB_USERNAME
+-- del .env): los triggers puente van sobre las tablas de la app y tienen que estar en
+-- el mismo esquema. En SQL Developer: abrir el archivo y usar "Run Script" (F5).
 -- En Database Actions de Oracle Cloud: SQL > pegar > "Run Script".
 -- Es repetible: borra y recrea todo lo anterior al comienzo.
--- Orden: limpieza > tablas > datos base > tablas nuevas > poblamiento (50 candidatos)
---        > package > triggers > verificacion de solo lectura.
+-- Ojo: al repetirlo se pierden las competencias que ya evaluo la IA (Detalle_Competencias).
+-- Se recuperan con "Reintentar IA" en la postulacion.
+-- v3: los candidatos, entrevistas y competencias YA NO son datos de prueba. Llegan desde la
+--     app (portal de postulacion) por los triggers puente de la seccion 7b, y las competencias
+--     las escribe el backend con lo que evalua la IA (escala 1 a 10).
+--     REQUISITO: la app tiene que haber arrancado una vez contra esta base, para que Hibernate
+--     cree candidatos_app, solicitud_evaluacion y evaluacion.
+-- Orden: limpieza > tablas > catalogos > tablas nuevas > package > triggers
+--        > puente app -> taller (+ copia de lo que ya exista en la app) > verificacion.
 -- Los triggers se crean AL FINAL a proposito: asi la carga de datos no genera
 -- filas de auditoria.
 -- =============================================================================
@@ -228,51 +236,7 @@ INSERT INTO Sede (ID, Nombre_Sede, Contacto_sede, Ciudad_ID) VALUES (3, 'Base Qu
 INSERT INTO Psicologo (Id, Nombre, Rut, Correo) VALUES (1, 'Valentina Soto', '15234567-8', 'vsoto@salmonera.cl');
 INSERT INTO Psicologo (Id, Nombre, Rut, Correo) VALUES (2, 'Felipe Mansilla', '16789012-3', 'fmansilla@salmonera.cl');
 
--- Tabla Candidatos
-INSERT INTO Candidatos (Id, Nombre, Link_CV, Link_formulario, Rut, Correo, Telefono, Direccion)
-VALUES (1, 'Carlos Alvarado', 'onedrive.com/cv_alvarado.pdf', 'forms.office.com/r/resp1', '17123456-9', 'calvarado@mail.com', '987654321', 'Calle Sur 123');
-
-INSERT INTO Candidatos (Id, Nombre, Link_CV, Link_formulario, Rut, Correo, Telefono, Direccion)
-VALUES (2, 'Daniela Cárdenas', 'onedrive.com/cv_cardenas.pdf', 'forms.office.com/r/resp2', '18234567-0', 'dcardenas@mail.com', '912345678', 'Av. Central 456');
-
-INSERT INTO Candidatos (Id, Nombre, Link_CV, Link_formulario, Rut, Correo, Telefono, Direccion)
-VALUES (3, 'Matías Oyarzo', 'onedrive.com/cv_oyarzo.pdf', 'forms.office.com/r/resp3', '19345678-1', 'moyarzo@mail.com', '998877665', 'Pasaje Norte 789');
-
--- Tabla Entrevistas
-INSERT INTO Entrevista (ID, Fecha, Candidatos_Id, Estado_ID, Cargos_ID, Decision_ID, Psicologo_Id, Link_Informe, Link_Pauta, Link_Entrevista, Sede_ID)
-VALUES (1, TO_TIMESTAMP('2026-09-01 10:00:00', 'YYYY-MM-DD HH24:MI:SS'), 1, 3, 1, 1, 1, 'sharepoint.com/informe_alvarado.xlsx', 'sharepoint.com/pauta_alvarado.docx', 'stream.com/rec_alvarado.mp4', 1);
-
-INSERT INTO Entrevista (ID, Fecha, Candidatos_Id, Estado_ID, Cargos_ID, Decision_ID, Psicologo_Id, Link_Informe, Link_Pauta, Link_Entrevista, Sede_ID)
-VALUES (2, TO_TIMESTAMP('2026-09-06 15:30:00', 'YYYY-MM-DD HH24:MI:SS'), 2, 2, 3, NULL, 2, NULL, 'sharepoint.com/pauta_cardenas.docx', 'stream.com/rec_cardenas.mp4', 2);
-
-INSERT INTO Entrevista (ID, Fecha, Candidatos_Id, Estado_ID, Cargos_ID, Decision_ID, Psicologo_Id, Link_Informe, Link_Pauta, Link_Entrevista, Sede_ID)
-VALUES (3, TO_TIMESTAMP('2026-09-03 11:15:00', 'YYYY-MM-DD HH24:MI:SS'), 3, 3, 2, 2, 1, 'sharepoint.com/informe_oyarzo.xlsx', 'sharepoint.com/pauta_oyarzo.docx', 'stream.com/rec_oyarzo.mp4', 3);
-
--- =============================================================================
--- TABLA DETALLE COMPETENCIAS (Limpiada y ajustada para el promedio PL/SQL)
--- =============================================================================
-
--- ENTREVISTA 1: Carlos Alvarado (Cargo: Jefe de Centro) - 3 atributos
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (1, 1, 'Liderazgo de Equipos', 85, 'Fuerte capacidad para dirigir equipos en turnos de 14x14.');
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (2, 1, 'Gestión de Crisis', 80, 'Manejo adecuado en mortalidades masivas.');
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (3, 1, 'Orientación a Resultados', 90, 'Alto enfoque en optimización del factor de conversión.');
-
--- ENTREVISTA 2: Daniela Cárdenas (Cargo: Operario Fileteo) - 3 atributos
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (4, 2, 'Trabajo bajo presión', 70, 'Mantiene el ritmo, pero reporta fatiga.');
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (5, 2, 'Motricidad Fina', 95, 'Excelente remoción de espinas sin dañar filete.');
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (6, 2, 'Higiene y Bioseguridad', 98, 'Apego estricto a protocolos de inocuidad.');
-
--- ENTREVISTA 3: Matías Oyarzo (Cargo: Asistente de Centro) - 2 atributos (Para gatillar la excepción)
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (7, 3, 'Liderazgo de Equipos', 60, 'Muestra alta dependencia jerárquica.');
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (8, 3, 'Gestión de Crisis', 65, 'Dificultad en decisiones rápidas ante bloom de algas.');
+-- Candidatos, Entrevista y Detalle_Competencias parten vacias: las llena el flujo real de la app.
 
 COMMIT;
 
@@ -298,86 +262,10 @@ CREATE TABLE Auditoria_Sentencias (
                                       ID_Auditoria NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                       Usuario_BD   VARCHAR2(50),
                                       Operacion    VARCHAR2(10),
-                                      Fecha_Hora   TIMESTAMP
+                                      Fecha_Hora   TIMESTAMP,
+                                      Filas        NUMBER,          -- filas afectadas por la sentencia
+                                      Detalle      VARCHAR2(4000)   -- que entrevistas cambiaron y como
 );
-
--- =============================================================================
--- 4. POBLAMIENTO MASIVO (50 candidatos, IDs 4 al 53)
--- =============================================================================
-DECLARE
-v_id_detalle NUMBER := 9;
-    v_nombre VARCHAR2(100);
-    v_rut VARCHAR2(13);
-    v_cargo NUMBER;
-    v_estado NUMBER;
-    v_decision NUMBER;
-    v_nota1 NUMBER;
-    v_nota2 NUMBER;
-    v_nota3 NUMBER;
-    
-    TYPE t_nombres IS VARRAY(10) OF VARCHAR2(50);
-    TYPE t_apellidos IS VARRAY(10) OF VARCHAR2(50);
-    
-    nombres t_nombres := t_nombres('Javiera', 'Andrés', 'Camila', 'Sebastián', 'Valentina', 'Felipe', 'Constanza', 'Nicolás', 'Antonia', 'Diego');
-    apellidos t_apellidos := t_apellidos('Pérez', 'Rojas', 'Soto', 'Gómez', 'Silva', 'Díaz', 'Muñoz', 'Morales', 'Tapia', 'Herrera');
-BEGIN
-    DBMS_OUTPUT.PUT_LINE('Iniciando poblamiento de 50 candidatos (IDs 4 al 53)...');
-
-FOR i IN 4..53 LOOP
-        -- 1. Generación de identidad
-        v_nombre := nombres(MOD(i, 10) + 1) || ' ' || apellidos(MOD(i * 3, 10) + 1);
-        v_rut := TO_CHAR(15000000 + (i*1234)) || '-' || TO_CHAR(MOD(i, 9));
-        
-        -- Inserción del Candidato
-INSERT INTO Candidatos (Id, Nombre, Link_CV, Link_formulario, Rut, Correo, Telefono, Direccion)
-VALUES (i, v_nombre, 'cloud.com/cv_'||i||'.pdf', 'forms.com/r/resp'||i, v_rut, 'cand_'||i||'@salmonera.cl', '987654'||TO_CHAR(i,'FM000'), 'Av. Sede Central '||i);
-
--- 2. Variables dinámicas para la entrevista
-v_cargo := MOD(i, 4) + 1;
-        v_estado := MOD(i, 3) + 1; 
-        
-        IF v_estado = 3 THEN
-            v_decision := MOD(i, 2) + 1;
-ELSE
-            v_decision := NULL;
-END IF;
-
-        -- Inserción de la Entrevista (CORREGIDA LA FECHA CON PARÉNTESIS)
-INSERT INTO Entrevista (ID, Fecha, Candidatos_Id, Estado_ID, Cargos_ID, Decision_ID, Psicologo_Id, Link_Informe, Link_Pauta, Link_Entrevista, Sede_ID)
-VALUES (i, TO_TIMESTAMP('2026-10-0' || (MOD(i,9) + 1) || ' 10:00:00', 'YYYY-MM-DD HH24:MI:SS'), i, v_estado, v_cargo, v_decision, MOD(i, 2) + 1, NULL, NULL, NULL, MOD(i, 3) + 1);
-
--- 3. Generación de puntajes matemáticos
-v_nota1 := 60 + MOD(i*7, 40);
-        v_nota2 := 65 + MOD(i*11, 35);
-        v_nota3 := 70 + MOD(i*13, 30);
-        
-        IF v_estado = 2 THEN 
-            v_nota1 := 95; v_nota2 := 90; v_nota3 := 98;
-END IF;
-
-        -- Inserción de los Detalles de Competencia
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (v_id_detalle, i, 'Habilidad Técnica', v_nota1, 'Procesamiento IA correcto.');
-v_id_detalle := v_id_detalle + 1;
-
-INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot)
-VALUES (v_id_detalle, i, 'Trabajo en Equipo', v_nota2, 'Análisis de lenguaje corporal positivo.');
-v_id_detalle := v_id_detalle + 1;
-
-        IF i != 15 THEN
-            INSERT INTO Detalle_Competencias (ID, Entrevista_ID, Nombre_Competencia, Puntaje_IA, Comentario_Copilot) 
-            VALUES (v_id_detalle, i, 'Adaptabilidad', v_nota3, 'Respuestas estructuradas bajo estrés.');
-            v_id_detalle := v_id_detalle + 1;
-END IF;
-
-END LOOP;
-
-COMMIT;
-DBMS_OUTPUT.PUT_LINE('=========================================================');
-    DBMS_OUTPUT.PUT_LINE('50 Candidatos, Entrevistas y Competencias insertados.');
-    DBMS_OUTPUT.PUT_LINE('=========================================================');
-END;
-/
 
 -- =============================================================================
 -- 5. PACKAGE PKG_RRHH_SALMONERA (publico y privado)
@@ -397,7 +285,7 @@ CREATE OR REPLACE PACKAGE PKG_RRHH_SALMONERA IS
     -- procedimiento SIN parametros: reporte agrupado por estado
     PROCEDURE PRC_GENERAR_REPORTE_ESTADOS;
 
-    -- procedimiento SIN parametros (sobrecarga): usa el umbral estandar de 85 puntos
+    -- procedimiento SIN parametros (sobrecarga): usa el umbral estandar de 8.5 (escala 1 a 10)
     PROCEDURE PRC_ACTUALIZAR_POTENTIAL_MAN;
 
     -- procedimiento CON parametro (sobrecarga): umbral de puntaje recibido
@@ -517,7 +405,7 @@ END PRC_GENERAR_REPORTE_ESTADOS;
     -- PROCEDIMIENTO 2a (sin parametros): delega en la sobrecarga con el umbral estandar
     PROCEDURE PRC_ACTUALIZAR_POTENTIAL_MAN IS
 BEGIN
-        PRC_ACTUALIZAR_POTENTIAL_MAN(85);
+        PRC_ACTUALIZAR_POTENTIAL_MAN(8.5);
 END PRC_ACTUALIZAR_POTENTIAL_MAN;
 
     -- PROCEDIMIENTO 2b (con parametro): inserta talentos sobre el umbral recibido
@@ -662,6 +550,90 @@ END;
 -- =============================================================================
 -- 7. TRIGGER DE SENTENCIA
 -- =============================================================================
+-- Un trigger de sentencia no ve las filas (no tiene :OLD/:NEW). Para que la auditoria diga QUE
+-- cambio, un trigger compuesto junta el detalle fila por fila en variables de un package y el
+-- trigger de sentencia las lee al final y escribe UNA sola fila en Auditoria_Sentencias.
+
+-- Variables compartidas entre los dos triggers (viven en la sesion)
+CREATE OR REPLACE PACKAGE PKG_AUDITORIA_SENTENCIAS IS
+    g_filas   NUMBER := 0;
+    g_detalle VARCHAR2(4000);
+END PKG_AUDITORIA_SENTENCIAS;
+/
+
+-- Trigger compuesto: limpia las variables al inicio de la sentencia y anota cada fila afectada
+CREATE OR REPLACE TRIGGER TRG_DETALLE_SENTENCIA_ENTREVISTA
+FOR INSERT OR UPDATE OR DELETE ON Entrevista
+COMPOUND TRIGGER
+
+    FUNCTION FN_NOMBRE_ESTADO(p_id IN NUMBER) RETURN VARCHAR2 IS
+        v_nombre Estado.Tipo_Estado%TYPE;
+    BEGIN
+        IF p_id IS NULL THEN RETURN 'sin estado'; END IF;
+        SELECT MIN(Tipo_Estado) INTO v_nombre FROM Estado WHERE ID = p_id;
+        RETURN NVL(v_nombre, TO_CHAR(p_id));
+    END FN_NOMBRE_ESTADO;
+
+    FUNCTION FN_NOMBRE_DECISION(p_id IN NUMBER) RETURN VARCHAR2 IS
+        v_nombre Decision.Resultado%TYPE;
+    BEGIN
+        IF p_id IS NULL THEN RETURN 'sin decision'; END IF;
+        SELECT MIN(Resultado) INTO v_nombre FROM Decision WHERE ID = p_id;
+        RETURN NVL(v_nombre, TO_CHAR(p_id));
+    END FN_NOMBRE_DECISION;
+
+    FUNCTION FN_NOMBRE_CANDIDATO(p_id IN NUMBER) RETURN VARCHAR2 IS
+        v_nombre Candidatos.Nombre%TYPE;
+    BEGIN
+        SELECT MIN(Nombre) INTO v_nombre FROM Candidatos WHERE Id = p_id;
+        RETURN NVL(v_nombre, 'candidato ' || p_id);
+    END FN_NOMBRE_CANDIDATO;
+
+    BEFORE STATEMENT IS
+    BEGIN
+        PKG_AUDITORIA_SENTENCIAS.g_filas   := 0;
+        PKG_AUDITORIA_SENTENCIAS.g_detalle := NULL;
+    END BEFORE STATEMENT;
+
+    AFTER EACH ROW IS
+        v_linea VARCHAR2(1000);  -- en bytes: nombres con tildes ocupan mas
+    BEGIN
+        IF INSERTING THEN
+            v_linea := 'Entrevista ' || :NEW.ID || ' (' || FN_NOMBRE_CANDIDATO(:NEW.Candidatos_Id)
+                       || '): creada en estado ' || FN_NOMBRE_ESTADO(:NEW.Estado_ID);
+        ELSIF DELETING THEN
+            v_linea := 'Entrevista ' || :OLD.ID || ' (' || FN_NOMBRE_CANDIDATO(:OLD.Candidatos_Id)
+                       || '): eliminada (estaba en ' || FN_NOMBRE_ESTADO(:OLD.Estado_ID) || ')';
+        ELSE
+            v_linea := 'Entrevista ' || :NEW.ID || ' (' || FN_NOMBRE_CANDIDATO(:NEW.Candidatos_Id) || '):';
+            IF NVL(:OLD.Estado_ID, -1) != NVL(:NEW.Estado_ID, -1) THEN
+                v_linea := v_linea || ' estado ' || FN_NOMBRE_ESTADO(:OLD.Estado_ID)
+                           || ' -> ' || FN_NOMBRE_ESTADO(:NEW.Estado_ID);
+            END IF;
+            IF NVL(:OLD.Decision_ID, -1) != NVL(:NEW.Decision_ID, -1) THEN
+                v_linea := v_linea || ' decision ' || FN_NOMBRE_DECISION(:OLD.Decision_ID)
+                           || ' -> ' || FN_NOMBRE_DECISION(:NEW.Decision_ID);
+            END IF;
+            IF NVL(:OLD.Estado_ID, -1) = NVL(:NEW.Estado_ID, -1)
+               AND NVL(:OLD.Decision_ID, -1) = NVL(:NEW.Decision_ID, -1) THEN
+                v_linea := v_linea || ' sin cambio de estado ni decision (sigue en '
+                           || FN_NOMBRE_ESTADO(:NEW.Estado_ID) || ')';
+            END IF;
+        END IF;
+
+        PKG_AUDITORIA_SENTENCIAS.g_filas := PKG_AUDITORIA_SENTENCIAS.g_filas + 1;
+        IF PKG_AUDITORIA_SENTENCIAS.g_detalle IS NULL THEN
+            PKG_AUDITORIA_SENTENCIAS.g_detalle := v_linea;
+        ELSIF LENGTHB(PKG_AUDITORIA_SENTENCIAS.g_detalle) + LENGTHB(v_linea) < 3900 THEN
+            PKG_AUDITORIA_SENTENCIAS.g_detalle := PKG_AUDITORIA_SENTENCIAS.g_detalle || ' | ' || v_linea;
+        ELSIF PKG_AUDITORIA_SENTENCIAS.g_detalle NOT LIKE '%| ...' THEN
+            PKG_AUDITORIA_SENTENCIAS.g_detalle := PKG_AUDITORIA_SENTENCIAS.g_detalle || ' | ...';
+        END IF;
+    END AFTER EACH ROW;
+
+END TRG_DETALLE_SENTENCIA_ENTREVISTA;
+/
+
 -- TRIGGER A NIVEL DE SENTENCIA (sin FOR EACH ROW)
 --    Se dispara UNA vez por sentencia DML sobre Entrevista, sin importar cuantas filas afecte.
 CREATE OR REPLACE TRIGGER TRG_AUDITAR_SENTENCIA_ENTREVISTA
@@ -677,37 +649,188 @@ ELSE
         v_operacion := 'DELETE';
 END IF;
 
-INSERT INTO Auditoria_Sentencias (Usuario_BD, Operacion, Fecha_Hora)
-VALUES (USER, v_operacion, SYSTIMESTAMP);
+INSERT INTO Auditoria_Sentencias (Usuario_BD, Operacion, Fecha_Hora, Filas, Detalle)
+VALUES (USER, v_operacion, SYSTIMESTAMP, PKG_AUDITORIA_SENTENCIAS.g_filas,
+        NVL(PKG_AUDITORIA_SENTENCIAS.g_detalle, 'Ninguna entrevista afectada'));
+
+PKG_AUDITORIA_SENTENCIAS.g_filas   := 0;
+PKG_AUDITORIA_SENTENCIAS.g_detalle := NULL;
 END;
 /
 
 -- =============================================================================
+-- 7b. PUENTE APP -> TALLER (flujo real)
+-- =============================================================================
+-- La app (Spring/Hibernate) trabaja con candidatos_app, solicitud_evaluacion y evaluacion.
+-- Estos triggers copian cada postulacion a las tablas del taller, con el MISMO ID:
+--   candidatos_app.id       -> Candidatos.Id
+--   solicitud_evaluacion.id -> Entrevista.ID   (el backend usa este ID para Detalle_Competencias)
+-- Estados de la app -> Estado del taller:
+--   NUEVA_POSTULACION -> 1 Solicitado | PENDIENTE, EN_PROCESO -> 2 En Evaluacion | FINALIZADA -> 3 Completado
+-- Como el cambio de estado de la app hace UPDATE sobre Entrevista, TRG_VALIDAR_EVALUACION
+-- tambien protege a la app: no se puede finalizar (dictamen) sin las 3 competencias de la IA,
+-- y el ORA-20001 le llega al usuario como 409.
+
+-- Estado de la app (texto del enum) -> ID de la tabla Estado
+CREATE OR REPLACE FUNCTION FN_ESTADO_TALLER(p_estado_app IN VARCHAR2) RETURN NUMBER IS
+BEGIN
+    RETURN CASE p_estado_app
+               WHEN 'NUEVA_POSTULACION' THEN 1
+               WHEN 'PENDIENTE'         THEN 2
+               WHEN 'EN_PROCESO'        THEN 2
+               WHEN 'FINALIZADA'        THEN 3
+               ELSE 1
+           END;
+END FN_ESTADO_TALLER;
+/
+
+-- Busca el cargo por nombre; si no existe lo crea (y su familia si tampoco existe)
+CREATE OR REPLACE FUNCTION FN_OBTENER_CARGO(p_cargo IN VARCHAR2, p_familia IN VARCHAR2) RETURN NUMBER IS
+    v_nombre    Cargos.Nombre_Cargo%TYPE := SUBSTR(TRIM(p_cargo), 1, 50);
+    v_nom_fam   Familia_Cargo.Nombre_familia%TYPE := SUBSTR(TRIM(NVL(p_familia, 'Sin familia')), 1, 50);
+    v_cargo_id  NUMBER;
+    v_familia_id NUMBER;
+BEGIN
+    -- MIN() devuelve NULL si no hay filas (no lanza NO_DATA_FOUND)
+    SELECT MIN(ID) INTO v_cargo_id FROM Cargos WHERE UPPER(Nombre_Cargo) = UPPER(v_nombre);
+    IF v_cargo_id IS NOT NULL THEN
+        RETURN v_cargo_id;
+    END IF;
+
+    SELECT MIN(ID) INTO v_familia_id FROM Familia_Cargo WHERE UPPER(Nombre_familia) = UPPER(v_nom_fam);
+    IF v_familia_id IS NULL THEN
+        SELECT NVL(MAX(ID), 0) + 1 INTO v_familia_id FROM Familia_Cargo;
+        INSERT INTO Familia_Cargo (ID, Nombre_familia) VALUES (v_familia_id, v_nom_fam);
+    END IF;
+
+    SELECT NVL(MAX(ID), 0) + 1 INTO v_cargo_id FROM Cargos;
+    INSERT INTO Cargos (ID, Nombre_Cargo, Familia_Cargo_ID) VALUES (v_cargo_id, v_nombre, v_familia_id);
+    RETURN v_cargo_id;
+END FN_OBTENER_CARGO;
+/
+
+-- Candidato de la app -> Candidatos (insert o update con MERGE)
+CREATE OR REPLACE TRIGGER TRG_PUENTE_CANDIDATO
+AFTER INSERT OR UPDATE OR DELETE ON candidatos_app
+FOR EACH ROW
+BEGIN
+    IF DELETING THEN
+        -- La app borra el candidato cuando ya no le quedan postulaciones
+        DELETE FROM Candidatos WHERE Id = :OLD.id;
+    ELSE
+        MERGE INTO Candidatos c
+        USING (SELECT :NEW.id AS id FROM DUAL) s
+        ON (c.Id = s.id)
+        WHEN MATCHED THEN UPDATE SET
+            c.Nombre   = :NEW.nombre,
+            c.Link_CV  = SUBSTR(NVL(:NEW.url_cv, 'sin CV'), 1, 200),
+            c.Rut      = SUBSTR(:NEW.rut, 1, 13),
+            c.Correo   = :NEW.correo,
+            c.Telefono = SUBSTR(NVL(:NEW.telefono, '-'), 1, 13)
+        WHEN NOT MATCHED THEN INSERT (Id, Nombre, Link_CV, Link_formulario, Rut, Correo, Telefono, Direccion)
+            VALUES (:NEW.id, :NEW.nombre, SUBSTR(NVL(:NEW.url_cv, 'sin CV'), 1, 200), 'Portal de postulacion AquaChile',
+                    SUBSTR(:NEW.rut, 1, 13), :NEW.correo, SUBSTR(NVL(:NEW.telefono, '-'), 1, 13), 'No informada');
+    END IF;
+END;
+/
+
+-- Postulacion de la app -> Entrevista (al crearla, al cambiar de estado y al borrarla)
+CREATE OR REPLACE TRIGGER TRG_PUENTE_SOLICITUD
+AFTER INSERT OR UPDATE OF estado OR DELETE ON solicitud_evaluacion
+FOR EACH ROW
+DECLARE
+    v_cargo_id NUMBER;
+BEGIN
+    IF INSERTING THEN
+        -- Se calcula antes del INSERT: FN_OBTENER_CARGO hace DML y no puede ir dentro de otra sentencia SQL
+        v_cargo_id := FN_OBTENER_CARGO(:NEW.cargo, :NEW.familia_cargo);
+        INSERT INTO Entrevista (ID, Fecha, Candidatos_Id, Estado_ID, Cargos_ID, Decision_ID, Psicologo_Id, Sede_ID)
+        VALUES (:NEW.id, NVL(:NEW.fecha_solicitud, SYSTIMESTAMP), :NEW.candidato_id,
+                FN_ESTADO_TALLER(:NEW.estado), v_cargo_id, NULL, NULL, 1);
+    ELSIF UPDATING THEN
+        -- Hibernate reescribe todas las columnas en cada save: solo se toca Entrevista si cambia el estado del taller
+        IF FN_ESTADO_TALLER(:OLD.estado) != FN_ESTADO_TALLER(:NEW.estado) THEN
+            UPDATE Entrevista SET Estado_ID = FN_ESTADO_TALLER(:NEW.estado) WHERE ID = :NEW.id;
+        END IF;
+    ELSE
+        DELETE FROM Detalle_Competencias   WHERE Entrevista_ID = :OLD.id;
+        DELETE FROM Candidatos_Potenciales WHERE Entrevista_ID = :OLD.id;
+        DELETE FROM Entrevista             WHERE ID = :OLD.id;
+    END IF;
+END;
+/
+
+-- Dictamen del psicologo -> Decision (dispara TRG_AUDITAR_DECISION)
+CREATE OR REPLACE TRIGGER TRG_PUENTE_DICTAMEN
+AFTER INSERT OR UPDATE OF resultado_general ON evaluacion
+FOR EACH ROW
+BEGIN
+    UPDATE Entrevista
+    SET Decision_ID = CASE WHEN UPPER(:NEW.resultado_general) LIKE 'NO APTO%' THEN 2 ELSE 1 END
+    WHERE ID = :NEW.solicitud_id;
+END;
+/
+
+-- Copia lo que ya exista en la app (postulaciones hechas antes de crear el puente).
+-- Va con INSERT directo, asi que no genera filas en Auditoria_RRHH.
+INSERT INTO Candidatos (Id, Nombre, Link_CV, Link_formulario, Rut, Correo, Telefono, Direccion)
+SELECT a.id, a.nombre, SUBSTR(NVL(a.url_cv, 'sin CV'), 1, 200), 'Portal de postulacion AquaChile',
+       SUBSTR(a.rut, 1, 13), a.correo, SUBSTR(NVL(a.telefono, '-'), 1, 13), 'No informada'
+FROM candidatos_app a
+WHERE NOT EXISTS (SELECT 1 FROM Candidatos c WHERE c.Id = a.id);
+
+DECLARE
+    v_cargo_id NUMBER;
+BEGIN
+    FOR s IN (SELECT so.id, so.fecha_solicitud, so.candidato_id, so.estado, so.cargo, so.familia_cargo,
+                     ev.resultado_general
+              FROM solicitud_evaluacion so
+              LEFT JOIN evaluacion ev ON ev.solicitud_id = so.id
+              WHERE NOT EXISTS (SELECT 1 FROM Entrevista e WHERE e.ID = so.id)
+              ORDER BY so.id) LOOP
+        v_cargo_id := FN_OBTENER_CARGO(s.cargo, s.familia_cargo);
+        INSERT INTO Entrevista (ID, Fecha, Candidatos_Id, Estado_ID, Cargos_ID, Decision_ID, Psicologo_Id, Sede_ID)
+        VALUES (s.id, NVL(s.fecha_solicitud, SYSTIMESTAMP), s.candidato_id, FN_ESTADO_TALLER(s.estado), v_cargo_id,
+                CASE WHEN s.resultado_general IS NULL THEN NULL
+                     WHEN UPPER(s.resultado_general) LIKE 'NO APTO%' THEN 2 ELSE 1 END,
+                NULL, 1);
+    END LOOP;
+END;
+/
+
+-- Las tablas de auditoria parten vacias (el INSERT de arriba disparo el trigger de sentencia)
+DELETE FROM Auditoria_Sentencias;
+COMMIT;
+
+-- =============================================================================
 -- 8. VERIFICACION (solo lectura: no modifica datos)
 -- =============================================================================
--- 8.1 Objetos compilados. Esperado: PACKAGE, PACKAGE BODY y 3 TRIGGER, todos VALID
+-- 8.1 Objetos compilados. Esperado: 2 PACKAGE, 1 PACKAGE BODY, 2 FUNCTION y 7 TRIGGER, todos VALID
 SELECT object_type, object_name, status
 FROM user_objects
-WHERE object_type IN ('PACKAGE','PACKAGE BODY','TRIGGER')
+WHERE object_type IN ('PACKAGE','PACKAGE BODY','TRIGGER','FUNCTION')
 ORDER BY object_type, object_name;
 
 -- 8.2 Errores de compilacion. Esperado: ninguna fila
 SELECT name, type, line, text FROM user_errors ORDER BY name, sequence;
 
--- 8.3 Entrevistas por estado. Esperado: Solicitado 16, En Evaluacion 18, Completado 19
-SELECT est.Tipo_Estado, COUNT(*) AS total
-FROM Entrevista e JOIN Estado est ON e.Estado_ID = est.ID
+-- 8.3 Entrevistas por estado (deben coincidir con el tablero de la app)
+SELECT est.Tipo_Estado, COUNT(e.ID) AS total
+FROM Estado est LEFT JOIN Entrevista e ON e.Estado_ID = est.ID
 GROUP BY est.Tipo_Estado, est.ID
 ORDER BY est.ID;
 
--- 8.4 Total de entrevistas. Esperado: 53
-SELECT PKG_RRHH_SALMONERA.FN_TOTAL_ENTREVISTAS AS total_entrevistas FROM DUAL;
+-- 8.4 Total de entrevistas. Esperado: igual a SELECT COUNT(*) FROM solicitud_evaluacion
+SELECT PKG_RRHH_SALMONERA.FN_TOTAL_ENTREVISTAS AS total_entrevistas,
+       (SELECT COUNT(*) FROM solicitud_evaluacion) AS postulaciones_app
+FROM DUAL;
 
--- 8.5 Promedios de las 3 entrevistas originales. Esperado: 85, 87.67 y -1
-SELECT e.ID AS entrevista, c.Nombre,
+-- 8.5 Promedio IA por entrevista (-1 = la IA todavia no la evalua)
+SELECT e.ID AS entrevista, c.Nombre, car.Nombre_Cargo,
        PKG_RRHH_SALMONERA.FN_CALCULAR_PROMEDIO_IA(e.ID) AS promedio
-FROM Entrevista e JOIN Candidatos c ON e.Candidatos_Id = c.Id
-WHERE e.ID <= 3
+FROM Entrevista e
+JOIN Candidatos c ON e.Candidatos_Id = c.Id
+JOIN Cargos car ON e.Cargos_ID = car.ID
 ORDER BY e.ID;
 
 -- 8.6 Las tablas de auditoria deben estar vacias. Esperado: 0 y 0
@@ -717,26 +840,29 @@ FROM DUAL;
 
 -- =============================================================================
 -- PRUEBAS DE DEMOSTRACION (opcionales; CAMBIAN datos, ejecutar una por una)
+-- Lo normal es hacerlas desde la app; esto es para probar directo en SQL.
 -- =============================================================================
 -- Reporte por estados:
 --   BEGIN PKG_RRHH_SALMONERA.PRC_GENERAR_REPORTE_ESTADOS; END;
 --   /
--- Talentos (sin parametros usa 85; con parametro, el umbral indicado). Esperado con 85: 18 insertados
+-- Talentos (sin parametros usa 8.5; con parametro, el umbral indicado). Solo mira entrevistas
+-- "En Evaluacion" (postulaciones PENDIENTE o EN_PROCESO en la app):
 --   BEGIN PKG_RRHH_SALMONERA.PRC_ACTUALIZAR_POTENTIAL_MAN; END;
 --   /
---   BEGIN PKG_RRHH_SALMONERA.PRC_ACTUALIZAR_POTENTIAL_MAN(90); END;
+--   BEGIN PKG_RRHH_SALMONERA.PRC_ACTUALIZAR_POTENTIAL_MAN(7); END;
 --   /
--- Resumen con parametro OUT:
+-- Resumen con parametro OUT (reemplazar 1 por un ID de entrevista):
 --   DECLARE v VARCHAR2(400); BEGIN PKG_RRHH_SALMONERA.PRC_RESUMEN_CANDIDATO(1, v); DBMS_OUTPUT.PUT_LINE(v); END;
 --   /
--- Trigger de fila que bloquea (esperado: ORA-20001, la entrevista 3 solo tiene 2 competencias):
---   UPDATE Entrevista SET Estado_ID = 3 WHERE ID = 3;
--- Trigger de fila que audita (esperado: 1 fila nueva en Auditoria_RRHH):
---   UPDATE Entrevista SET Decision_ID = 2 WHERE ID = 1;
+-- Trigger de fila que bloquea (esperado: ORA-20001 en una entrevista que la IA aun no evalua).
+-- En la app es lo mismo que registrar el dictamen de una postulacion sin evaluacion IA:
+--   UPDATE Entrevista SET Estado_ID = 3 WHERE ID = <id sin competencias>;
+-- Trigger de fila que audita (esperado: 1 fila nueva en Auditoria_RRHH). En la app: registrar un dictamen.
+--   UPDATE Entrevista SET Decision_ID = 2 WHERE ID = <id>;
 --   COMMIT;
 -- Trigger de sentencia (esperado: UNA fila en Auditoria_Sentencias aunque se afecten varias entrevistas):
---   UPDATE Entrevista SET Link_Informe = Link_Informe WHERE Estado_ID = 3;
+--   UPDATE Entrevista SET Link_Informe = Link_Informe;
 --   COMMIT;
 -- Elemento privado (esperado: error PLS-00302):
---   BEGIN IF PKG_RRHH_SALMONERA.FN_ES_TALENTO(90, 85) THEN NULL; END IF; END;
+--   BEGIN IF PKG_RRHH_SALMONERA.FN_ES_TALENTO(9, 8.5) THEN NULL; END IF; END;
 --   /

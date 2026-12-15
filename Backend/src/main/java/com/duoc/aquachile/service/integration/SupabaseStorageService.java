@@ -24,6 +24,18 @@ public class SupabaseStorageService {
         this.restTemplate = new RestTemplate();
     }
 
+    /**
+     * Sirve con las dos claves que entrega Supabase: la nueva secreta (sb_secret_...), que va solo en
+     * el header apikey, y la legacy service_role (un JWT "eyJ..."), que además va como Bearer.
+     */
+    public static void autenticar(HttpHeaders headers, String clave) {
+        String limpia = clave == null ? "" : clave.trim();
+        headers.set("apikey", limpia);
+        if (limpia.startsWith("eyJ")) {
+            headers.setBearerAuth(limpia);
+        }
+    }
+
     private static final String BUCKET = "cv_candidatos";
     private static final long MAX_CV_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -39,7 +51,7 @@ public class SupabaseStorageService {
             String endpoint = supabaseUrl + "/storage/v1/object/" + BUCKET + "/" + rutaCarpeta;
 
             HttpHeaders headers = new HttpHeaders();
-            headers.setBearerAuth(serviceRoleKey);
+            autenticar(headers, serviceRoleKey);
             headers.setContentType(MediaType.APPLICATION_PDF);
 
             HttpEntity<byte[]> requestEntity = new HttpEntity<>(archivo.getBytes(), headers);
@@ -98,7 +110,7 @@ public class SupabaseStorageService {
             String endpoint = supabaseUrl + "/storage/v1/object/" + BUCKET + "/" + ruta;
 
             HttpHeaders headers = new HttpHeaders();
-            headers.setBearerAuth(serviceRoleKey);
+            autenticar(headers, serviceRoleKey);
             headers.setContentType(MediaType.parseMediaType(contentType));
             headers.set("x-upsert", "true");
 
@@ -127,7 +139,7 @@ public class SupabaseStorageService {
             String endpoint = supabaseUrl + "/storage/v1/object/" + BUCKET + "/" + ruta;
 
             HttpHeaders headers = new HttpHeaders();
-            headers.setBearerAuth(serviceRoleKey);
+            autenticar(headers, serviceRoleKey);
 
             HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
             ResponseEntity<byte[]> response = restTemplate.exchange(endpoint, HttpMethod.GET, requestEntity, byte[].class);

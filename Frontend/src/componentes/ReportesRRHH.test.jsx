@@ -44,7 +44,7 @@ describe('ReportesRRHH - demo de triggers', () => {
         fireEvent.change(screen.getByLabelText('ID entrevista', { selector: '#estado-entrevista' }), { target: { value: '3' } });
         fireEvent.click(screen.getByText('Cambiar estado'));
         expect(await screen.findByText('ORA-20001: faltan competencias')).toBeInTheDocument();
-        expect(api.put).toHaveBeenCalledWith('/reportes/entrevistas/3/estado', { estadoId: 3 });
+        expect(api.put).toHaveBeenCalledWith('/reportes/entrevistas/3/estado', { estadoId: 3, resultado: 'Apto' });
     });
 
     it('asigna una decisión y muestra la auditoría', async () => {

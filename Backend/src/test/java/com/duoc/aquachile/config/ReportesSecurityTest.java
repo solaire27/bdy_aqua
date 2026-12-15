@@ -89,10 +89,10 @@ class ReportesSecurityTest {
     void admin_cambioDeEstadoRechazadoPorTrigger_recibe409ConOra20001() throws Exception {
         SQLException ora = new SQLException("ORA-20001: Faltan competencias\nORA-06512: en linea 5", "72000", 20001);
         doThrow(new UncategorizedSQLException("UPDATE", "UPDATE Entrevista", ora))
-                .when(reportesService).cambiarEstado(3L, 3);
+                .when(reportesService).cambiarEstado(3L, 3, "Apto");
 
         mockMvc.perform(put("/api/reportes/entrevistas/3/estado")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"estadoId\":3}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"estadoId\":3,\"resultado\":\"Apto\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("ORA-20001: Faltan competencias"));
     }
