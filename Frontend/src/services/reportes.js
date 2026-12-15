@@ -13,7 +13,7 @@ import api from './api';
  *   GET  /reportes/talentos             -> [ { ...fila de Candidatos_Potenciales... }, ... ]
  *   GET  /reportes/auditoria/decisiones -> [ { ...fila de Auditoria_RRHH... }, ... ]
  *   GET  /reportes/auditoria/sentencias -> [ { ...fila de Auditoria_Sentencias... }, ... ]
- *   PUT  /reportes/entrevistas/{id}/estado    body { "estadoId": 3 }
+ *   PUT  /reportes/entrevistas/{id}/estado    body { "estadoId": 1 | 2 } o { "estadoId": 3, "resultado": "Apto" | "Apto con Observaciones" | "No Apto" }
  *        -> 200 OK, o 409 { "mensaje": "ORA-20001: ..." } si TRG_VALIDAR_EVALUACION rechaza el cambio
  *   PUT  /reportes/entrevistas/{id}/decision  body { "decisionId": 1 } -> 200 OK
  *
@@ -49,8 +49,8 @@ export const ejecutarTalentos = (umbral) =>
 export const obtenerTalentos = () => api.get('/reportes/talentos').then((r) => r.data);
 export const obtenerAuditoriaDecisiones = () => api.get('/reportes/auditoria/decisiones').then((r) => r.data);
 export const obtenerAuditoriaSentencias = () => api.get('/reportes/auditoria/sentencias').then((r) => r.data);
-export const cambiarEstadoEntrevista = (id, estadoId) =>
-    api.put(`/reportes/entrevistas/${id}/estado`, { estadoId });
+export const cambiarEstadoEntrevista = (id, estadoId, resultado) =>
+    api.put(`/reportes/entrevistas/${id}/estado`, resultado ? { estadoId, resultado } : { estadoId });
 export const cambiarDecisionEntrevista = (id, decisionId) =>
     api.put(`/reportes/entrevistas/${id}/decision`, { decisionId });
 

@@ -21,10 +21,13 @@ const estiloConsola = {
 };
 
 // No hay endpoint de catálogos: valores fijos de las tablas Estado y Decision
+// Completado (3) se registra como dictamen, igual que en la app: la postulación pasa a Finalizada
 const ESTADOS = [
-    { id: 1, nombre: 'Solicitado' },
-    { id: 2, nombre: 'En Evaluación' },
-    { id: 3, nombre: 'Completado' }
+    { valor: 'apto', estadoId: 3, resultado: 'Apto', nombre: 'Finalizar: Apto' },
+    { valor: 'apto-obs', estadoId: 3, resultado: 'Apto con Observaciones', nombre: 'Finalizar: Apto con Observaciones' },
+    { valor: 'no-apto', estadoId: 3, resultado: 'No Apto', nombre: 'Finalizar: No Apto' },
+    { valor: 'evaluacion', estadoId: 2, nombre: 'Volver a En Evaluación' },
+    { valor: 'solicitado', estadoId: 1, nombre: 'Volver a Solicitado' }
 ];
 const DECISIONES = [
     { id: 1, nombre: 'Seleccionado' },
@@ -234,7 +237,7 @@ const Auditoria = () => {
 };
 
 const DemoTriggers = () => {
-    const [estado, setEstado] = useState({ entrevistaId: '', estadoId: 3 });
+    const [estado, setEstado] = useState({ entrevistaId: '', valor: 'apto' });
     const [decision, setDecision] = useState({ entrevistaId: '', decisionId: 1 });
     const [okEstado, setOkEstado] = useState('');
     const [okDecision, setOkDecision] = useState('');
@@ -245,8 +248,13 @@ const DemoTriggers = () => {
     const enviarEstado = async (e) => {
         e.preventDefault();
         setOkEstado('');
-        const res = await llamadaEstado.ejecutar(() => cambiarEstadoEntrevista(estado.entrevistaId, estado.estadoId));
-        if (res) setOkEstado(`Estado de la entrevista ${estado.entrevistaId} actualizado.`);
+        const opcion = ESTADOS.find((o) => o.valor === estado.valor);
+        const res = await llamadaEstado.ejecutar(() => cambiarEstadoEntrevista(estado.entrevistaId, opcion.estadoId, opcion.resultado));
+        if (res) {
+            setOkEstado(opcion.resultado
+                ? `Postulación ${estado.entrevistaId} finalizada con dictamen "${opcion.resultado}".`
+                : `Estado de la entrevista ${estado.entrevistaId} actualizado.`);
+        }
     };
 
     const enviarDecision = async (e) => {
@@ -267,7 +275,7 @@ const DemoTriggers = () => {
             <section className="recent-candidates-card">
                 <div className="recent-header">
                     <h3>Cambiar estado de una entrevista</h3>
-                    <p>Cambia la postulación de la app y TRG_PUENTE_SOLICITUD lo copia a Entrevista (el kanban se actualiza). TRG_VALIDAR_EVALUACION rechaza el cambio (ORA-20001) si la entrevista no tiene las 3 competencias.</p>
+                    <p>Finalizar registra el dictamen como en la app: la postulación pasa a Finalizada (TRG_PUENTE_SOLICITUD lo copia a Entrevista como Completado) y TRG_PUENTE_DICTAMEN asigna la decisión. TRG_VALIDAR_EVALUACION rechaza el cambio (ORA-20001) si la entrevista no tiene las 3 competencias.</p>
                 </div>
                 <form onSubmit={enviarEstado} style={estiloFila}>
                     <div className="create-field" style={{ maxWidth: '160px' }}>
@@ -280,14 +288,14 @@ const DemoTriggers = () => {
                             onChange={(e) => setEstado({ ...estado, entrevistaId: e.target.value })}
                         />
                     </div>
-                    <div className="create-field" style={{ maxWidth: '200px' }}>
+                    <div className="create-field" style={{ maxWidth: '300px' }}>
                         <label htmlFor="estado-nuevo">Nuevo estado</label>
                         <select
                             id="estado-nuevo"
-                            value={estado.estadoId}
-                            onChange={(e) => setEstado({ ...estado, estadoId: Number(e.target.value) })}
+                            value={estado.valor}
+                            onChange={(e) => setEstado({ ...estado, valor: e.target.value })}
                         >
-                            {ESTADOS.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
+                            {ESTADOS.map((o) => <option key={o.valor} value={o.valor}>{o.nombre}</option>)}
                         </select>
                     </div>
                     <button type="submit" className="btn-guardar-modern" disabled={llamadaEstado.cargando || !estado.entrevistaId}>

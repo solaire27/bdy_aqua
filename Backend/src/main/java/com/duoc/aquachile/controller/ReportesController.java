@@ -20,7 +20,7 @@ import java.util.Map;
 @Tag(name = "Reportes RRHH", description = "PL/SQL de PKG_RRHH_SALMONERA y auditoría de triggers (Oracle)")
 public class ReportesController {
 
-    public record CambioEstadoDTO(Integer estadoId) {}
+    public record CambioEstadoDTO(Integer estadoId, String resultado) {}
 
     public record CambioDecisionDTO(Integer decisionId) {}
 
@@ -78,7 +78,7 @@ public class ReportesController {
         if (body == null || body.estadoId() == null) {
             throw new IllegalArgumentException("estadoId es obligatorio");
         }
-        reportesService.cambiarEstado(id, body.estadoId());
+        reportesService.cambiarEstado(id, body.estadoId(), body.resultado());
         return ResponseEntity.ok(Map.of("mensaje", "Estado de la entrevista " + id + " actualizado"));
     }
 
