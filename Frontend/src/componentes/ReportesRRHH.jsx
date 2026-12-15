@@ -225,7 +225,7 @@ const Auditoria = () => {
             <section className="recent-candidates-card" style={{ marginTop: '20px' }}>
                 <div className="recent-header">
                     <h3>Auditoría de sentencias</h3>
-                    <p>Filas de Auditoria_Sentencias, escritas por el trigger de sentencia TRG_AUDITAR_SENTENCIA_ENTREVISTA (una por sentencia, no por fila).</p>
+                    <p>Filas de Auditoria_Sentencias, escritas por el trigger de sentencia TRG_AUDITAR_SENTENCIA_ENTREVISTA (una por sentencia, no por fila). El detalle lo arma el trigger compuesto TRG_DETALLE_SENTENCIA_ENTREVISTA.</p>
                 </div>
                 {sentencias && <TablaGenerica filas={sentencias} />}
             </section>
@@ -267,7 +267,7 @@ const DemoTriggers = () => {
             <section className="recent-candidates-card">
                 <div className="recent-header">
                     <h3>Cambiar estado de una entrevista</h3>
-                    <p>TRG_VALIDAR_EVALUACION rechaza el cambio (ORA-20001) si la entrevista no tiene las 3 competencias.</p>
+                    <p>Cambia la postulación de la app y TRG_PUENTE_SOLICITUD lo copia a Entrevista (el kanban se actualiza). TRG_VALIDAR_EVALUACION rechaza el cambio (ORA-20001) si la entrevista no tiene las 3 competencias.</p>
                 </div>
                 <form onSubmit={enviarEstado} style={estiloFila}>
                     <div className="create-field" style={{ maxWidth: '160px' }}>
