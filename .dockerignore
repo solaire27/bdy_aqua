@@ -1,0 +1,10 @@
+# Lo que se instala o compila dentro de la imagen no se copia desde el PC
+# (node_modules de Windows rompe el build de Vite en Linux)
+**/node_modules
+Frontend/dist
+Backend/target
+# Secretos: el compose los pasa con env_file, no van dentro de la imagen
+**/.env
+.git
+.idea
+**/*.iml
